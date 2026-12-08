@@ -1,0 +1,80 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "services": {
+      ".read": true,
+      ".write": "auth != null && auth.token.admin === true",
+      "$serviceId": {
+        ".validate": "newData.hasChildren(['name', 'category', 'active']) && newData.child('name').isString() && newData.child('name').val().length > 0 && newData.child('active').isBoolean()",
+        "durationMins": {
+          ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= 2880"
+        },
+        "prices": {
+          "Hatchback": { ".validate": "newData.isNumber() && newData.val() >= 0" },
+          "Sedan": { ".validate": "newData.isNumber() && newData.val() >= 0" },
+          "SUV": { ".validate": "newData.isNumber() && newData.val() >= 0" },
+          "Luxury": { ".validate": "newData.isNumber() && newData.val() >= 0" }
+        }
+      }
+    },
+    "inventory": {
+      ".read": true,
+      ".write": "auth != null && auth.token.admin === true",
+      "$itemId": {
+        ".validate": "newData.hasChildren(['name', 'sku', 'sellingPrice', 'costingPrice', 'stockQty', 'active']) && newData.child('name').isString() && newData.child('sellingPrice').isNumber() && newData.child('sellingPrice').val() >= 0 && newData.child('costingPrice').isNumber() && newData.child('costingPrice').val() >= 0 && newData.child('stockQty').isNumber() && newData.child('stockQty').val() >= 0 && newData.child('active').isBoolean()"
+      }
+    },
+    "stockLogs": {
+      ".read": "auth != null && auth.token.admin === true",
+      ".write": "auth != null && auth.token.admin === true",
+      "$logId": {
+        ".validate": "newData.hasChildren(['itemId', 'type', 'qtyDelta', 'timestamp']) && (newData.child('type').val() === 'IN' || newData.child('type').val() === 'OUT' || newData.child('type').val() === 'SALE') && newData.child('qtyDelta').isNumber()"
+      }
+    },
+    "bookings": {
+      ".read": true,
+      ".write": true,
+      "$bookingId": {
+        ".validate": "newData.hasChildren(['bookingCode', 'customerName', 'phone', 'vehicleNumber', 'vehicleType', 'date', 'timeSlot', 'status', 'createdAt']) && newData.child('customerName').isString() && newData.child('customerName').val().length >= 2 && newData.child('customerName').val().length <= 120 && newData.child('phone').isString() && newData.child('phone').val().length >= 10 && newData.child('phone').val().length <= 20 && newData.child('totalEstimate').isNumber() && newData.child('totalEstimate').val() >= 0 && (newData.child('status').val() === 'Booked' || newData.child('status').val() === 'In Bay' || newData.child('status').val() === 'Polishing & QC' || newData.child('status').val() === 'Ready')"
+      }
+    },
+    "slotLocks": {
+      ".read": true,
+      ".write": "auth != null && auth.token.admin === true",
+      "$dateKey": {
+        "$slotKey": {
+          ".validate": "newData.hasChildren(['blocked']) && newData.child('blocked').isBoolean()"
+        }
+      }
+    },
+    "orders": {
+      ".read": true,
+      ".write": true,
+      "$orderId": {
+        ".validate": "newData.hasChildren(['orderCode', 'customerName', 'phone', 'items', 'grandTotal', 'status', 'createdAt']) && newData.child('customerName').isString() && newData.child('grandTotal').isNumber() && newData.child('grandTotal').val() >= 0"
+      }
+    },
+    "bills": {
+      ".read": "auth != null && auth.token.admin === true",
+      ".write": "auth != null && auth.token.admin === true",
+      "$billId": {
+        ".validate": "newData.hasChildren(['billNo', 'subtotal', 'grandTotal', 'paymentMode', 'timestamp']) && newData.child('subtotal').isNumber() && newData.child('subtotal').val() >= 0 && newData.child('grandTotal').isNumber() && newData.child('grandTotal').val() >= 0 && (newData.child('paymentMode').val() === 'Cash' || newData.child('paymentMode').val() === 'UPI' || newData.child('paymentMode').val() === 'Split')"
+      }
+    },
+    "suppliers": {
+      ".read": "auth != null && auth.token.admin === true",
+      ".write": "auth != null && auth.token.admin === true",
+      "$supplierId": {
+        ".validate": "newData.hasChildren(['name', 'phone']) && newData.child('name').isString() && newData.child('phone').isString()"
+      }
+    },
+    "settings": {
+      ".read": true,
+      ".write": "auth != null && auth.token.admin === true",
+      "adminPinHash": {
+        ".read": "auth != null && auth.token.admin === true"
+      }
+    }
+  }
+}

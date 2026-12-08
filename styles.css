@@ -1,0 +1,292 @@
+/* Pushpa Car Gallery - Shared Design System & Choreography Tokens */
+:root {
+  /* Customer Obsidian & Amber Atelier Tokens */
+  --pcg-obsidian: #0a0a0c;
+  --pcg-obsidian-elevated: #121216;
+  --pcg-obsidian-surface: #18181e;
+  --pcg-amber: #d98b2b;
+  --pcg-amber-bright: #f0b254;
+  --pcg-crimson: #b91c1c;
+  --pcg-chrome: #e5e7eb;
+  --pcg-chrome-muted: #9ca3af;
+  --pcg-border-dark: rgba(255, 255, 255, 0.1);
+  --pcg-border-amber: rgba(217, 139, 43, 0.34);
+
+  /* Owner Executive Alabaster & Espresso Tokens */
+  --pos-alabaster: #faf8f4;
+  --pos-parchment: #fffcf6;
+  --pos-stone: #f1ece2;
+  --pos-espresso: #1c1611;
+  --pos-espresso-soft: #2a2119;
+  --pos-gold: #c99a3b;
+  --pos-gold-deep: #9a7222;
+  --pos-emerald: #0f7648;
+  --pos-emerald-hover: #0b5d38;
+  --pos-danger: #b42318;
+  --pos-ink: #1c1611;
+  --pos-ink-muted: #655b51;
+  --pos-border: rgba(28, 22, 17, 0.12);
+
+  /* Typography */
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-crest: 'Cinzel', 'Cormorant Garamond', Georgia, serif;
+  --font-sans: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+
+  /* Motion */
+  --ease-atelier: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 160ms;
+  --dur-med: 280ms;
+  --dur-slow: 640ms;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  line-height: 1.5;
+  overflow-x: hidden;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-crest {
+  font-family: var(--font-crest);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom Scrollbars */
+.atelier-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.atelier-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.atelier-scroll::-webkit-scrollbar-thumb {
+  background: rgba(154, 114, 34, 0.32);
+  border-radius: 999px;
+}
+
+.atelier-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(154, 114, 34, 0.55);
+}
+
+/* Customer Portal Base */
+body.customer-portal {
+  background-color: var(--pcg-obsidian);
+  color: var(--pcg-chrome);
+}
+
+/* Scroll Choreography */
+.reveal-block {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity var(--dur-slow) var(--ease-atelier), transform var(--dur-slow) var(--ease-atelier);
+}
+
+.reveal-block.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Subtle Shimmer Border */
+.shimmer-ring {
+  position: relative;
+  border: 1px solid var(--pcg-border-dark);
+  transition: border-color var(--dur-med) var(--ease-atelier), transform var(--dur-med) var(--ease-atelier), box-shadow var(--dur-med) var(--ease-atelier);
+}
+
+.shimmer-ring:hover {
+  border-color: var(--pcg-border-amber);
+  box-shadow: 0 22px 48px -20px rgba(217, 139, 43, 0.28);
+}
+
+/* 3D Tilt Card Surface */
+.tilt-card {
+  transform-style: preserve-3d;
+  will-change: transform;
+  transition: transform 220ms var(--ease-atelier), border-color 220ms var(--ease-atelier), box-shadow 220ms var(--ease-atelier);
+}
+
+/* Glassmorphic Header & Docks */
+.obsidian-glass {
+  background: rgba(10, 10, 12, 0.72);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.obsidian-header-scrolled {
+  background: rgba(10, 10, 12, 0.92);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Owner Console Base */
+body.owner-console {
+  background-color: var(--pos-alabaster);
+  color: var(--pos-ink);
+}
+
+.pos-surface {
+  background-color: var(--pos-parchment);
+  border: 1px solid var(--pos-border);
+}
+
+.pos-espresso-surface {
+  background-color: var(--pos-espresso);
+  color: #faf8f4;
+  border: 1px solid rgba(201, 154, 59, 0.28);
+}
+
+/* Zero-Scroll Counter POS on Desktop */
+@media (min-width: 1024px) {
+  .pos-viewport-lock {
+    height: calc(100vh - 76px);
+    overflow: hidden;
+  }
+}
+
+/* Focus Rings (Accessible & Crisp) */
+:focus-visible {
+  outline: 2px solid #d98b2b;
+  outline-offset: 2px;
+}
+
+/* Toast Stack */
+.toast-container {
+  position: fixed;
+  top: 84px;
+  right: 16px;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: min(360px, calc(100vw - 32px));
+  pointer-events: none;
+}
+
+.toast-item {
+  pointer-events: auto;
+  border-radius: 14px;
+  padding: 12px 16px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 18px 38px -12px rgba(0, 0, 0, 0.45);
+  animation: toastSlideIn 220ms var(--ease-atelier) forwards;
+}
+
+@keyframes toastSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Print Engine (Thermal 55mm, 80mm/85mm, A4 Invoice, Warranty Certificate) */
+@media screen {
+  #print-stage {
+    display: none;
+  }
+}
+
+@media print {
+  body.owner-console > *:not(#print-stage),
+  body.customer-portal > *:not(#print-stage) {
+    display: none !important;
+  }
+
+  #print-stage {
+    display: block !important;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  .print-sheet-55mm {
+    width: 53mm;
+    margin: 0 auto;
+    font-family: 'Courier New', monospace;
+    font-size: 10px;
+    line-height: 1.3;
+    color: #000;
+  }
+
+  .print-sheet-80mm {
+    width: 78mm;
+    margin: 0 auto;
+    font-family: 'Courier New', monospace;
+    font-size: 11px;
+    line-height: 1.35;
+    color: #000;
+  }
+
+  .print-sheet-a4 {
+    width: 190mm;
+    margin: 0 auto;
+    font-family: var(--font-sans);
+    font-size: 12px;
+    line-height: 1.45;
+    color: #111;
+  }
+
+  .print-sheet-warranty {
+    width: 190mm;
+    margin: 0 auto;
+    padding: 16mm;
+    border: 2px solid #9a7222;
+    font-family: var(--font-sans);
+    color: #111;
+  }
+}
+
+/* Respect Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .reveal-block {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .tilt-card,
+  .shimmer-ring,
+  .toast-item {
+    transition: none !important;
+    animation: none !important;
+    transform: none !important;
+  }
+}
