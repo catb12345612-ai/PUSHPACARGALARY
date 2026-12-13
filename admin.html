@@ -3,420 +3,600 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pushpa Car Gallery | Owner Executive POS &amp; Detailing ERP</title>
+  <title>Pushpa Car Gallery | Executive Admin Command &amp; Studio ERP</title>
   <link rel="icon" type="image/jpeg" href="pushpacarlogo.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <link rel="stylesheet" href="styles.css" />
 </head>
-<body class="owner-console selection:bg-[#C99A3B]/25 selection:text-[#1C1611]">
+<body class="owner-console selection:bg-amber-200 selection:text-slate-900">
   <!-- Admin PIN Gate Overlay -->
-  <div id="pin-gate-overlay" class="fixed inset-0 z-[90] flex items-center justify-center p-4 bg-[#1C1611]/95 backdrop-blur-md">
-    <div class="w-full max-w-md rounded-3xl bg-[#FFFCF6] border border-[#C99A3B]/40 p-7 sm:p-8 shadow-2xl text-[#1C1611]">
+  <div id="pin-gate-overlay" class="fixed inset-0 z-[90] flex items-center justify-center p-4 bg-slate-950/95 backdrop-blur-md">
+    <div class="w-full max-w-md rounded-3xl bg-white border border-slate-200 p-7 sm:p-8 shadow-2xl text-slate-900">
       <div class="flex items-center gap-3.5">
-        <img src="pushpacarlogo.jpg" alt="Pushpa Car Gallery" class="w-14 h-14 rounded-2xl object-cover border border-[#1C1611]/15" />
+        <img id="gate-logo-img" src="pushpacarlogo.jpg" alt="Pushpa Car Gallery" class="w-14 h-14 rounded-2xl object-cover border border-slate-200" />
         <div>
-          <h1 class="font-display text-3xl font-bold leading-none">Owner Console</h1>
-          <p class="mt-1 text-xs text-[#655B51]">Pushpa Car Gallery POS &amp; Studio ERP</p>
+          <h1 class="font-display text-3xl font-bold leading-none text-slate-900">Admin Command</h1>
+          <p class="mt-1 text-xs text-slate-500">Pushpa Car Gallery Executive Studio ERP</p>
         </div>
       </div>
 
       <form id="pin-gate-form" class="mt-6 space-y-4">
         <div>
-          <label for="pin-gate-input" class="block text-xs font-semibold uppercase tracking-wider text-[#655B51] mb-1.5">Enter Admin Security PIN</label>
-          <input id="pin-gate-input" type="password" inputmode="numeric" maxlength="12" autocomplete="current-password" required placeholder="••••" class="w-full px-4 py-3.5 rounded-xl border border-[#1C1611]/20 bg-white text-center text-xl tracking-[0.4em] font-bold text-[#1C1611] focus:border-[#C99A3B] focus:outline-none tabular-nums" />
+          <label for="pin-gate-input" class="block text-xs font-semibold text-slate-600 mb-1.5">Enter Admin Security PIN</label>
+          <input id="pin-gate-input" type="password" inputmode="numeric" maxlength="12" autocomplete="current-password" required placeholder="••••" class="w-full px-4 py-3.5 rounded-xl border border-slate-300 bg-slate-50 text-center text-xl tracking-[0.4em] font-bold text-slate-900 focus:border-amber-600 focus:bg-white focus:outline-none tabular-nums" />
         </div>
-        <p id="pin-gate-error" class="hidden text-xs font-semibold text-[#B42318]"></p>
-        <button id="pin-gate-submit" type="submit" class="w-full py-3.5 rounded-xl bg-[#1C1611] text-[#FAF8F4] font-semibold text-sm hover:bg-[#2A2119] transition-colors">
-          Unlock Executive Workspace
+        <p id="pin-gate-error" class="hidden text-xs font-semibold text-red-700"></p>
+        <button id="pin-gate-submit" type="submit" class="w-full py-3.5 rounded-xl bg-slate-900 text-white font-semibold text-sm hover:bg-slate-800 transition-colors">
+          Unlock Admin Workspace
         </button>
       </form>
 
-      <div class="mt-5 pt-4 border-t border-[#1C1611]/10 flex items-center justify-between text-xs text-[#655B51]">
-        <span>Default Demo PIN: <strong class="text-[#1C1611] tabular-nums">8319</strong></span>
-        <a href="index.html" class="font-semibold text-[#9A7222] hover:underline">Customer Portal</a>
+      <div class="mt-5 pt-4 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500">
+        <span>Default PIN: <strong class="text-slate-900 tabular-nums">8319</strong></span>
+        <a href="index.html" class="font-semibold text-amber-700 hover:underline">Back to Customer Storefront</a>
       </div>
     </div>
   </div>
 
-  <!-- Slim Top Espresso Brand Ribbon & Workspace Header -->
-  <header class="sticky top-0 z-40">
-    <div class="bg-[#1C1611] text-[#FAF8F4] px-4 py-1.5 text-[11px] flex flex-wrap items-center justify-between gap-2 border-b border-[#C99A3B]/25">
-      <div class="flex items-center gap-3">
-        <a href="https://catb12345612-ai.github.io/Syed-Zeeshaan-Ali-High-Fledged-Engineering-And-Digital-Tech-Solutions-Site/" target="_blank" rel="noopener" class="inline-flex items-center gap-2 hover:text-[#C99A3B] transition-colors">
-          <img src="dev-logo.png.png" alt="Smart Scan" class="w-4 h-4 rounded object-cover" />
-          <span>Developed by @syedzeeshaanali07</span>
-        </a>
-        <span class="hidden sm:inline text-[#FAF8F4]/30">|</span>
-        <span id="sync-status-pill" class="inline-flex items-center gap-1.5 text-emerald-300">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-          <span>Live Synced</span>
-        </span>
-      </div>
-      <div class="flex items-center gap-3 tabular-nums">
-        <span id="live-clock">--:-- --</span>
-        <a href="index.html" class="text-[#C99A3B] font-semibold hover:underline">Customer View</a>
-        <button id="lock-now-btn" type="button" class="px-2 py-0.5 rounded border border-white/20 hover:border-[#C99A3B] text-[10px] font-semibold">Lock</button>
-      </div>
-    </div>
-
-    <div class="bg-[#FFFCF6]/95 backdrop-blur border-b border-[#1C1611]/12 px-4 sm:px-6 h-12 flex items-center justify-between gap-4">
-      <div class="flex items-center gap-2.5 shrink-0">
-        <img src="pushpacarlogo.jpg" alt="Pushpa Car Gallery" class="w-8 h-8 rounded-lg object-cover border border-[#1C1611]/15" />
-        <span class="font-display text-xl font-bold tracking-tight text-[#1C1611] hidden sm:inline">Pushpa Car Gallery ERP</span>
-      </div>
-
-      <nav class="flex items-center gap-1 overflow-x-auto atelier-scroll py-1" role="tablist" aria-label="Owner Workspace Sections">
-        <button type="button" class="admin-tab px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors" data-tab="pos">Counter POS</button>
-        <button type="button" class="admin-tab px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors" data-tab="analytics">Analytics</button>
-        <button type="button" class="admin-tab px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors" data-tab="bookings">
-          Bookings &amp; Orders <span id="pending-badge" class="ml-1 px-1.5 py-0.2 rounded-full bg-[#C99A3B] text-[#1C1611] text-[10px] tabular-nums">0</span>
+  <!-- Top Command Header -->
+  <header class="sticky top-0 z-40 bg-slate-900 text-white border-b border-slate-800">
+    <div class="px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <button id="mobile-nav-toggle" type="button" class="lg:hidden p-2 rounded-xl bg-slate-800 text-slate-200 hover:text-white" aria-label="Toggle Menu">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
         </button>
-        <button type="button" class="admin-tab px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors" data-tab="catalog">Catalog &amp; Pricing</button>
-        <button type="button" class="admin-tab px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors" data-tab="stock">Stock &amp; Suppliers</button>
-        <button type="button" class="admin-tab px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors" data-tab="bills">Bills &amp; Backup</button>
-        <button type="button" class="admin-tab px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors" data-tab="settings">Settings</button>
-      </nav>
+        <img id="admin-logo-img" src="pushpacarlogo.jpg" alt="Pushpa Car Gallery" class="w-9 h-9 rounded-xl object-cover border border-white/15 shrink-0" />
+        <div class="min-w-0">
+          <span class="font-display text-xl font-bold tracking-tight text-white block leading-none truncate">Pushpa Car Gallery Command</span>
+          <span id="sync-status-pill" class="inline-flex items-center gap-1.5 text-[11px] text-emerald-300 mt-0.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+            <span>Connecting Sync...</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0 text-xs">
+        <span id="live-clock" class="hidden md:inline text-slate-300 tabular-nums">--:-- --</span>
+        <a href="index.html" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-500 text-slate-950 font-bold hover:bg-amber-400 transition-colors">
+          <span>Customer Site</span>
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        </a>
+        <button id="lock-now-btn" type="button" class="px-3 py-2 rounded-xl border border-slate-700 text-slate-200 hover:border-amber-500 hover:text-white font-semibold">Lock</button>
+      </div>
     </div>
   </header>
 
-  <!-- Main Workspace Views -->
-  <main id="admin-main">
-    <!-- 1. COUNTER POS (Zero-Scroll Viewport Lock on Desktop lg:) -->
-    <section id="tab-pos" class="admin-panel pos-viewport-lock p-3 sm:p-4 max-w-[1600px] mx-auto">
-      <div class="grid lg:grid-cols-12 gap-4 h-full">
-        <!-- Left 7 Cols: Search + Filter + Catalog Grid -->
-        <div class="lg:col-span-7 min-w-0 pos-surface rounded-2xl p-3 sm:p-4 flex flex-col lg:h-full lg:overflow-hidden">
-          <div class="flex flex-wrap items-center gap-2 pb-3 border-b border-[#1C1611]/10">
-            <div class="w-full sm:flex-1 sm:min-w-[180px]">
-              <input id="pos-search" type="search" placeholder="Search services, spare parts, SKU..." class="w-full px-3.5 py-2 rounded-xl border border-[#1C1611]/15 bg-white text-sm focus:border-[#C99A3B] focus:outline-none" />
-            </div>
+  <!-- Shell: Left Vertical Command Rail + Main Workspace -->
+  <div class="flex min-h-[calc(100vh-64px)]">
+    <!-- Left Navigation Sidebar -->
+    <aside id="admin-sidebar" class="hidden lg:flex lg:w-64 shrink-0 flex-col justify-between bg-slate-900 text-slate-200 border-r border-slate-800 p-3 fixed lg:sticky top-16 bottom-0 left-0 z-30 w-64 lg:h-[calc(100vh-64px)] overflow-y-auto atelier-scroll">
+      <nav class="space-y-1" role="tablist" aria-label="Admin Modules">
+        <button type="button" class="admin-tab w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors" data-tab="pos">
+          <span>Counter POS</span>
+        </button>
+        <button type="button" class="admin-tab w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors" data-tab="bookings">
+          <span>Bookings &amp; Orders</span>
+          <span id="pending-badge" class="px-2 py-0.5 rounded-full bg-amber-500 text-slate-950 text-[10px] font-bold tabular-nums">0</span>
+        </button>
+        <button type="button" class="admin-tab w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors" data-tab="catalog">
+          <span>Catalog, Rates &amp; Images</span>
+        </button>
+        <button type="button" class="admin-tab w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors" data-tab="reviews">
+          <span>Reviews &amp; Google Funnel</span>
+          <span id="reviews-count-badge" class="px-2 py-0.5 rounded-full bg-slate-800 text-amber-400 text-[10px] font-bold tabular-nums">0</span>
+        </button>
+        <button type="button" class="admin-tab w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors" data-tab="audit">
+          <span>Audit Trail Inspector</span>
+        </button>
+        <button type="button" class="admin-tab w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors" data-tab="stock">
+          <span>Stock &amp; Suppliers</span>
+        </button>
+        <button type="button" class="admin-tab w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors" data-tab="analytics">
+          <span>Revenue Analytics</span>
+        </button>
+        <button type="button" class="admin-tab w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors" data-tab="bills">
+          <span>Bills &amp; Backups</span>
+        </button>
+        <button type="button" class="admin-tab w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors" data-tab="settings">
+          <span>Shop Settings</span>
+        </button>
+      </nav>
 
-            <div class="inline-flex flex-wrap p-1 rounded-xl bg-[#F1ECE2] border border-[#1C1611]/10">
-              <button type="button" class="pos-filter-tab px-2.5 sm:px-3 py-1 rounded-lg text-xs font-semibold" data-pos-filter="all">All</button>
-              <button type="button" class="pos-filter-tab px-2.5 sm:px-3 py-1 rounded-lg text-xs font-semibold" data-pos-filter="service">Services</button>
-              <button type="button" class="pos-filter-tab px-2.5 sm:px-3 py-1 rounded-lg text-xs font-semibold" data-pos-filter="part">Spares</button>
-            </div>
+      <div class="mt-6 pt-4 border-t border-slate-800 px-2 space-y-2 text-[11px] text-slate-400">
+        <a href="https://catb12345612-ai.github.io/Syed-Zeeshaan-Ali-High-Fledged-Engineering-And-Digital-Tech-Solutions-Site/" target="_blank" rel="noopener" class="flex items-center gap-2 hover:text-amber-400 transition-colors">
+          <img src="dev-logo.png.png" alt="Smart Scan" class="w-5 h-5 rounded object-cover" />
+          <span>Developed by @syedzeeshaanali07</span>
+        </a>
+      </div>
+    </aside>
 
-            <div class="inline-flex flex-wrap p-1 rounded-xl bg-[#F1ECE2] border border-[#1C1611]/10">
-              <button type="button" class="pos-veh-tab px-2 py-1 rounded-lg text-[11px] font-semibold" data-pos-veh="Hatchback">Hatch</button>
-              <button type="button" class="pos-veh-tab px-2 py-1 rounded-lg text-[11px] font-semibold" data-pos-veh="Sedan">Sedan</button>
-              <button type="button" class="pos-veh-tab px-2 py-1 rounded-lg text-[11px] font-semibold" data-pos-veh="SUV">SUV</button>
-              <button type="button" class="pos-veh-tab px-2 py-1 rounded-lg text-[11px] font-semibold" data-pos-veh="Luxury">Luxury</button>
-            </div>
-
-            <button id="pos-custom-charge-btn" type="button" class="px-3 py-2 rounded-xl bg-[#1C1611] text-[#FAF8F4] text-xs font-semibold hover:bg-[#2A2119] whitespace-nowrap">
-              + Custom Charge
-            </button>
-          </div>
-
-          <div id="pos-catalog-grid" class="mt-3 grid sm:grid-cols-2 xl:grid-cols-3 gap-3 overflow-y-auto pr-1 flex-1 atelier-scroll"></div>
-        </div>
-
-        <!-- Right 5 Cols: Cart Items + Fixed Checkout Dock -->
-        <div class="lg:col-span-5 min-w-0 pos-surface rounded-2xl p-3 sm:p-4 flex flex-col lg:h-full lg:overflow-hidden">
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pb-3 border-b border-[#1C1611]/10">
-            <input id="pos-cust-name" type="text" placeholder="Customer Name" class="px-3 py-2 rounded-xl border border-[#1C1611]/15 bg-white text-xs focus:border-[#C99A3B] focus:outline-none" />
-            <input id="pos-cust-phone" type="tel" placeholder="Phone (+91...)" class="px-3 py-2 rounded-xl border border-[#1C1611]/15 bg-white text-xs tabular-nums focus:border-[#C99A3B] focus:outline-none" />
-            <input id="pos-cust-reg" type="text" placeholder="TS 04 Reg No" class="px-3 py-2 rounded-xl border border-[#1C1611]/15 bg-white text-xs uppercase focus:border-[#C99A3B] focus:outline-none" />
-          </div>
-
-          <!-- Cart Items Scroll Region -->
-          <div id="pos-cart-list" class="flex-1 overflow-y-auto py-3 space-y-2 atelier-scroll min-h-[140px]"></div>
-
-          <!-- Zero-Scroll Checkout Dock -->
-          <div class="pt-3 border-t border-[#1C1611]/15 space-y-2.5 bg-[#FFFCF6]">
-            <div class="grid grid-cols-12 gap-2 items-center text-xs">
-              <div class="col-span-5 flex items-center gap-1">
-                <input id="pos-discount-val" type="number" min="0" step="1" value="0" aria-label="Discount Amount" class="w-full px-2.5 py-1.5 rounded-lg border border-[#1C1611]/15 bg-white text-xs tabular-nums" />
-                <button id="pos-discount-mode-btn" type="button" class="px-2 py-1.5 rounded-lg border border-[#1C1611]/20 bg-[#F1ECE2] font-bold">₹</button>
+    <!-- Main Content Area -->
+    <main id="admin-main" class="flex-1 min-w-0">
+      <!-- 1. COUNTER POS -->
+      <section id="tab-pos" class="admin-panel pos-viewport-lock p-3 sm:p-4 max-w-[1550px] mx-auto">
+        <div class="grid lg:grid-cols-12 gap-4 h-full">
+          <div class="lg:col-span-7 min-w-0 pos-surface rounded-2xl p-3 sm:p-4 flex flex-col lg:h-full lg:overflow-hidden">
+            <div class="flex flex-wrap items-center gap-2 pb-3 border-b border-slate-200">
+              <div class="w-full sm:flex-1 sm:min-w-[180px]">
+                <input id="pos-search" type="search" placeholder="Search services, spare parts, SKU..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:border-amber-600 focus:outline-none" />
               </div>
-              <label class="col-span-3 flex items-center gap-1.5 cursor-pointer select-none font-medium">
-                <input id="pos-gst-toggle" type="checkbox" class="rounded border-[#1C1611]/30 text-[#C99A3B]" />
-                <span>GST 18%</span>
-              </label>
-              <div class="col-span-4 text-right">
-                <span class="text-[#655B51]">Total: </span>
-                <strong id="pos-grand-total" class="font-display text-2xl font-bold text-[#1C1611] tabular-nums">₹0</strong>
+
+              <div class="inline-flex flex-wrap p-1 rounded-xl bg-slate-100 border border-slate-200">
+                <button type="button" class="pos-filter-tab px-3 py-1 rounded-lg text-xs font-semibold" data-pos-filter="all">All</button>
+                <button type="button" class="pos-filter-tab px-3 py-1 rounded-lg text-xs font-semibold" data-pos-filter="service">Services</button>
+                <button type="button" class="pos-filter-tab px-3 py-1 rounded-lg text-xs font-semibold" data-pos-filter="part">Spares</button>
+              </div>
+
+              <div class="inline-flex flex-wrap p-1 rounded-xl bg-slate-100 border border-slate-200">
+                <button type="button" class="pos-veh-tab px-2 py-1 rounded-lg text-xs font-semibold" data-pos-veh="Hatchback">Hatch</button>
+                <button type="button" class="pos-veh-tab px-2 py-1 rounded-lg text-xs font-semibold" data-pos-veh="Sedan">Sedan</button>
+                <button type="button" class="pos-veh-tab px-2 py-1 rounded-lg text-xs font-semibold" data-pos-veh="SUV">SUV</button>
+                <button type="button" class="pos-veh-tab px-2 py-1 rounded-lg text-xs font-semibold" data-pos-veh="Luxury">Luxury</button>
+              </div>
+
+              <button id="pos-custom-charge-btn" type="button" class="px-3 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 whitespace-nowrap">
+                + Custom Charge
+              </button>
+            </div>
+
+            <div id="pos-catalog-grid" class="mt-3 grid sm:grid-cols-2 xl:grid-cols-3 gap-3 overflow-y-auto pr-1 flex-1 atelier-scroll"></div>
+          </div>
+
+          <div class="lg:col-span-5 min-w-0 pos-surface rounded-2xl p-3 sm:p-4 flex flex-col lg:h-full lg:overflow-hidden">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pb-3 border-b border-slate-200">
+              <input id="pos-cust-name" type="text" placeholder="Customer Name" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs focus:border-amber-600 focus:outline-none" />
+              <input id="pos-cust-phone" type="tel" placeholder="Phone (+91...)" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs tabular-nums focus:border-amber-600 focus:outline-none" />
+              <input id="pos-cust-reg" type="text" placeholder="TS 04 Reg No" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs uppercase focus:border-amber-600 focus:outline-none" />
+            </div>
+
+            <div id="pos-cart-list" class="flex-1 overflow-y-auto py-3 space-y-2 atelier-scroll min-h-[140px]"></div>
+
+            <div class="pt-3 border-t border-slate-200 space-y-2.5 bg-white">
+              <div class="grid grid-cols-12 gap-2 items-center text-xs">
+                <div class="col-span-5 flex items-center gap-1">
+                  <input id="pos-discount-val" type="number" min="0" step="1" value="0" aria-label="Discount Amount" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs tabular-nums" />
+                  <button id="pos-discount-mode-btn" type="button" class="px-2 py-1.5 rounded-lg border border-slate-300 bg-slate-100 font-bold">₹</button>
+                </div>
+                <label class="col-span-3 flex items-center gap-1.5 cursor-pointer select-none font-medium">
+                  <input id="pos-gst-toggle" type="checkbox" class="rounded border-slate-300 text-amber-600" />
+                  <span>GST 18%</span>
+                </label>
+                <div class="col-span-4 text-right">
+                  <span class="text-slate-500">Total: </span>
+                  <strong id="pos-grand-total" class="font-display text-2xl font-bold text-slate-900 tabular-nums">₹0</strong>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-3 gap-1.5" role="radiogroup" aria-label="POS Payment Mode">
+                <button type="button" class="pos-pay-btn py-1.5 rounded-xl border text-xs font-semibold" data-pay="Cash">Cash</button>
+                <button type="button" class="pos-pay-btn py-1.5 rounded-xl border text-xs font-semibold" data-pay="UPI">UPI QR</button>
+                <button type="button" class="pos-pay-btn py-1.5 rounded-xl border text-xs font-semibold" data-pay="Split">Split</button>
+              </div>
+
+              <div id="pos-cash-row" class="flex flex-wrap items-center gap-2 text-xs">
+                <input id="pos-cash-given" type="number" min="0" placeholder="Cash Given ₹" class="w-28 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white tabular-nums" />
+                <div class="flex gap-1">
+                  <button type="button" data-denom="100" class="pos-denom px-2 py-1 rounded bg-slate-100 font-semibold tabular-nums hover:bg-slate-200">₹100</button>
+                  <button type="button" data-denom="500" class="pos-denom px-2 py-1 rounded bg-slate-100 font-semibold tabular-nums hover:bg-slate-200">₹500</button>
+                  <button type="button" data-denom="1000" class="pos-denom px-2 py-1 rounded bg-slate-100 font-semibold tabular-nums hover:bg-slate-200">₹1000</button>
+                  <button type="button" data-denom="2000" class="pos-denom px-2 py-1 rounded bg-slate-100 font-semibold tabular-nums hover:bg-slate-200">₹2000</button>
+                </div>
+                <span class="ml-auto font-semibold text-emerald-700 tabular-nums">Return: <span id="pos-change-return">₹0</span></span>
+              </div>
+
+              <div id="pos-upi-preview" class="hidden p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center gap-3">
+                <div id="pos-upi-qr-box" class="shrink-0"></div>
+                <div class="text-xs">
+                  <p class="font-bold text-slate-900">Exact-Amount UPI QR</p>
+                  <p class="text-slate-600">VPA: <span id="pos-upi-vpa-label">9848088319@ybl</span></p>
+                  <p id="pos-upi-amt-label" class="font-bold text-emerald-700 tabular-nums mt-0.5"></p>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="inline-flex p-0.5 rounded-lg bg-slate-100 border border-slate-200 text-xs">
+                  <button type="button" class="pos-fmt-btn px-2 py-1 rounded-md font-semibold" data-fmt="55mm">55mm</button>
+                  <button type="button" class="pos-fmt-btn px-2 py-1 rounded-md font-semibold" data-fmt="80mm">80mm</button>
+                  <button type="button" class="pos-fmt-btn px-2 py-1 rounded-md font-semibold" data-fmt="a4">A4</button>
+                  <button type="button" class="pos-fmt-btn px-2 py-1 rounded-md font-semibold" data-fmt="warranty">Warranty</button>
+                </div>
+                <div class="flex items-center gap-1.5 flex-1 justify-end">
+                  <button id="pos-preview-btn" type="button" class="px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold hover:bg-slate-100">Preview</button>
+                  <button id="pos-last-wa-btn" type="button" class="hidden px-2.5 py-2 rounded-xl border border-emerald-600/35 text-emerald-700 text-xs font-bold hover:bg-emerald-50">WhatsApp Last</button>
+                  <button id="pos-save-only-btn" type="button" class="px-3 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800">Save Only</button>
+                  <button id="pos-save-print-btn" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-700 text-white text-xs font-bold hover:bg-emerald-800 shadow">Save &amp; Print</button>
+                </div>
               </div>
             </div>
+          </div>
+        </div>
+      </section>
 
-            <!-- Payment Mode Switcher -->
-            <div class="grid grid-cols-3 gap-1.5" role="radiogroup" aria-label="POS Payment Mode">
-              <button type="button" class="pos-pay-btn py-1.5 rounded-xl border text-xs font-semibold" data-pay="Cash">Cash</button>
-              <button type="button" class="pos-pay-btn py-1.5 rounded-xl border text-xs font-semibold" data-pay="UPI">UPI QR</button>
-              <button type="button" class="pos-pay-btn py-1.5 rounded-xl border text-xs font-semibold" data-pay="Split">Split</button>
+      <!-- 2. BOOKINGS, SLOT LOCKS & ORDERS -->
+      <section id="tab-bookings" class="admin-panel hidden p-4 sm:p-6 max-w-7xl mx-auto space-y-6">
+        <div class="grid lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-7 min-w-0 space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="font-display text-3xl font-bold text-slate-900">Wash &amp; Detailing Bookings</h2>
+              <span class="text-xs text-slate-500">Advance stage to update Customer Live Tracker</span>
             </div>
+            <div id="admin-bookings-list" class="space-y-3"></div>
+          </div>
 
-            <!-- Cash / Split Calculator + Dynamic UPI QR -->
-            <div id="pos-cash-row" class="flex flex-wrap items-center gap-2 text-xs">
-              <input id="pos-cash-given" type="number" min="0" placeholder="Cash Given ₹" class="w-28 px-2.5 py-1.5 rounded-lg border border-[#1C1611]/15 bg-white tabular-nums" />
-              <div class="flex gap-1">
-                <button type="button" data-denom="100" class="pos-denom px-2 py-1 rounded bg-[#F1ECE2] font-semibold tabular-nums hover:bg-[#E6DFD2]">₹100</button>
-                <button type="button" data-denom="500" class="pos-denom px-2 py-1 rounded bg-[#F1ECE2] font-semibold tabular-nums hover:bg-[#E6DFD2]">₹500</button>
-                <button type="button" data-denom="1000" class="pos-denom px-2 py-1 rounded bg-[#F1ECE2] font-semibold tabular-nums hover:bg-[#E6DFD2]">₹1000</button>
-                <button type="button" data-denom="2000" class="pos-denom px-2 py-1 rounded bg-[#F1ECE2] font-semibold tabular-nums hover:bg-[#E6DFD2]">₹2000</button>
+          <div class="lg:col-span-5 min-w-0 space-y-6">
+            <div class="pos-surface rounded-2xl p-5">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="font-display text-2xl font-bold text-slate-900">Slot Lock Manager</h3>
+                <input id="lock-date-picker" type="date" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-xs" />
               </div>
-              <span class="ml-auto font-semibold text-[#0F7648] tabular-nums">Return: <span id="pos-change-return">₹0</span></span>
+              <div id="admin-slot-locks-grid" class="grid grid-cols-3 gap-2"></div>
             </div>
 
-            <div id="pos-upi-preview" class="hidden p-2.5 rounded-xl bg-white border border-[#1C1611]/15 flex items-center gap-3">
-              <div id="pos-upi-qr-box" class="shrink-0"></div>
-              <div class="text-xs">
-                <p class="font-bold text-[#1C1611]">Exact-Amount UPI QR</p>
-                <p class="text-[#655B51]">VPA: <span id="pos-upi-vpa-label">9848088319@ybl</span></p>
-                <p id="pos-upi-amt-label" class="font-bold text-[#0F7648] tabular-nums mt-0.5"></p>
-              </div>
-            </div>
-
-            <!-- Print Format + Synchronous Actions -->
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="inline-flex p-0.5 rounded-lg bg-[#F1ECE2] border border-[#1C1611]/10 text-[11px]">
-                <button type="button" class="pos-fmt-btn px-2 py-1 rounded-md font-semibold" data-fmt="55mm">55mm</button>
-                <button type="button" class="pos-fmt-btn px-2 py-1 rounded-md font-semibold" data-fmt="80mm">80mm</button>
-                <button type="button" class="pos-fmt-btn px-2 py-1 rounded-md font-semibold" data-fmt="a4">A4</button>
-                <button type="button" class="pos-fmt-btn px-2 py-1 rounded-md font-semibold" data-fmt="warranty">Warranty</button>
-              </div>
-              <div class="flex items-center gap-1.5 flex-1 justify-end">
-                <button id="pos-preview-btn" type="button" class="px-2.5 py-2 rounded-xl border border-[#1C1611]/20 text-xs font-semibold hover:bg-[#F1ECE2]">Preview</button>
-                <button id="pos-last-wa-btn" type="button" class="hidden px-2.5 py-2 rounded-xl border border-[#0F7648]/35 text-[#0F7648] text-xs font-bold hover:bg-[#0F7648]/10">WhatsApp Last</button>
-                <button id="pos-save-only-btn" type="button" class="px-3 py-2 rounded-xl bg-[#1C1611] text-[#FAF8F4] text-xs font-semibold hover:bg-[#2A2119]">Save Only</button>
-                <button id="pos-save-print-btn" type="button" class="px-3.5 py-2 rounded-xl bg-[#0F7648] text-white text-xs font-bold hover:bg-[#0B5D38] shadow">Save &amp; Print</button>
-              </div>
+            <div class="pos-surface rounded-2xl p-5">
+              <h3 class="font-display text-2xl font-bold text-slate-900 mb-3">Customer Spare Parts Orders</h3>
+              <div id="admin-orders-list" class="space-y-3"></div>
             </div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- 2. EXECUTIVE ANALYTICS DASHBOARD -->
-    <section id="tab-analytics" class="admin-panel hidden p-4 sm:p-6 max-w-7xl mx-auto space-y-6">
-      <div class="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h2 class="font-display text-3xl sm:text-4xl font-bold text-[#1C1611]">Executive Revenue &amp; Studio Analytics</h2>
-          <p class="text-sm text-[#655B51]">Real-time financial rollup, margin performance, and bay demand across Pushpa Car Gallery.</p>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <div class="inline-flex p-1 rounded-xl bg-[#F1ECE2] border border-[#1C1611]/10">
-            <button type="button" class="ana-period-btn px-3 py-1.5 rounded-lg text-xs font-semibold" data-period="today">Today</button>
-            <button type="button" class="ana-period-btn px-3 py-1.5 rounded-lg text-xs font-semibold" data-period="7d">7 Days</button>
-            <button type="button" class="ana-period-btn px-3 py-1.5 rounded-lg text-xs font-semibold" data-period="30d">30 Days</button>
-            <button type="button" class="ana-period-btn px-3 py-1.5 rounded-lg text-xs font-semibold" data-period="all">All Time</button>
+      <!-- 3. CATALOG, INLINE RATES & IMAGE STUDIO -->
+      <section id="tab-catalog" class="admin-panel hidden p-4 sm:p-6 max-w-7xl mx-auto space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="font-display text-3xl font-bold text-slate-900">Catalog, Live Rates &amp; Image Studio</h2>
+            <p class="text-sm text-slate-600">Edit any rate, upload any size photo (auto-compressed), or change storefront visuals. Syncs immediately to Customer Site and Audit Trail.</p>
           </div>
-          <button id="ana-export-csv-btn" type="button" class="px-3.5 py-2 rounded-xl border border-[#1C1611]/20 bg-[#FFFCF6] text-xs font-semibold hover:bg-[#F1ECE2]">Export Excel CSV</button>
-        </div>
-      </div>
-
-      <!-- 6-Card KPI Row -->
-      <div id="ana-kpi-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4"></div>
-
-      <!-- Executive 3-Card Espresso & Gold Rollup Strip -->
-      <div id="ana-rollup-strip" class="grid md:grid-cols-3 gap-4"></div>
-
-      <!-- Charts Row (Fixed Height Containers) -->
-      <div class="grid lg:grid-cols-12 gap-5">
-        <div class="lg:col-span-7 min-w-0 overflow-hidden pos-surface rounded-2xl p-4 sm:p-5">
-          <h3 class="font-display text-2xl font-bold text-[#1C1611] mb-3">Daily Revenue vs. Est. Net Profit</h3>
-          <div class="relative h-72 w-full">
-            <canvas id="chart-revenue-profit"></canvas>
+          <div class="flex flex-wrap gap-2">
+            <button id="seed-catalog-btn" type="button" class="px-4 py-2 rounded-xl border border-amber-600 bg-amber-50 text-xs font-bold text-amber-900 hover:bg-amber-100">Reset / Seed Default Catalog</button>
+            <button id="add-service-btn" type="button" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold">+ Add Wash / Coating</button>
+            <button id="add-part-btn" type="button" class="px-4 py-2 rounded-xl bg-emerald-700 text-white text-xs font-semibold">+ Add Spare Part</button>
           </div>
         </div>
-        <div class="lg:col-span-5 min-w-0 overflow-hidden pos-surface rounded-2xl p-4 sm:p-5">
-          <h3 class="font-display text-2xl font-bold text-[#1C1611] mb-3">Payment Mode Split</h3>
-          <div class="relative h-72 w-full">
-            <canvas id="chart-payment-split"></canvas>
-          </div>
-        </div>
-      </div>
 
-      <div class="pos-surface rounded-2xl p-4 sm:p-5 min-w-0 overflow-hidden">
-        <h3 class="font-display text-2xl font-bold text-[#1C1611] mb-3">Top Selling Services &amp; Spare Parts</h3>
-        <div class="relative h-72 w-full">
-          <canvas id="chart-top-sellers"></canvas>
-        </div>
-      </div>
-    </section>
-
-    <!-- 3. LIVE BOOKINGS, ORDERS & BAY SLOT LOCKS -->
-    <section id="tab-bookings" class="admin-panel hidden p-4 sm:p-6 max-w-7xl mx-auto space-y-6">
-      <div class="grid lg:grid-cols-12 gap-6">
-        <div class="lg:col-span-7 min-w-0 space-y-4">
-          <div class="flex items-center justify-between">
-            <h2 class="font-display text-3xl font-bold text-[#1C1611]">Wash &amp; Detailing Bookings</h2>
-            <span class="text-xs text-[#655B51]">Advance stage to update Customer Live Tracker</span>
-          </div>
-          <div id="admin-bookings-list" class="space-y-3"></div>
-        </div>
-
-        <div class="lg:col-span-5 min-w-0 space-y-6">
-          <div class="pos-surface rounded-2xl p-5">
-            <div class="flex items-center justify-between mb-3">
-              <h3 class="font-display text-2xl font-bold text-[#1C1611]">Slot Lock Manager</h3>
-              <input id="lock-date-picker" type="date" class="px-2.5 py-1 rounded-lg border border-[#1C1611]/20 bg-white text-xs" />
-            </div>
-            <div id="admin-slot-locks-grid" class="grid grid-cols-3 gap-2"></div>
-          </div>
-
-          <div class="pos-surface rounded-2xl p-5">
-            <h3 class="font-display text-2xl font-bold text-[#1C1611] mb-3">Customer Spare Parts Orders</h3>
-            <div id="admin-orders-list" class="space-y-3"></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 4. LIVE EDITABLE CATALOG & PRICING -->
-    <section id="tab-catalog" class="admin-panel hidden p-4 sm:p-6 max-w-7xl mx-auto space-y-6">
-      <div class="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h2 class="font-display text-3xl sm:text-4xl font-bold text-[#1C1611]">Live Catalog &amp; Pricing Manager</h2>
-          <p class="text-sm text-[#655B51]">Every edit syncs to the Customer Portal in real time via Firebase RTDB.</p>
-        </div>
-        <div class="flex flex-wrap gap-2">
-          <button id="seed-catalog-btn" type="button" class="px-4 py-2 rounded-xl border border-[#C99A3B] bg-[#C99A3B]/15 text-xs font-bold text-[#1C1611] hover:bg-[#C99A3B]/30">Seed Pushpa Car Gallery Default Catalog</button>
-          <button id="add-service-btn" type="button" class="px-4 py-2 rounded-xl bg-[#1C1611] text-[#FAF8F4] text-xs font-semibold">+ Add Wash / Coating</button>
-          <button id="add-part-btn" type="button" class="px-4 py-2 rounded-xl bg-[#0F7648] text-white text-xs font-semibold">+ Add Spare Part</button>
-        </div>
-      </div>
-
-      <div class="pos-surface rounded-2xl p-5 space-y-4">
-        <h3 class="font-display text-2xl font-bold text-[#1C1611]">Wash, Ceramic &amp; PPF Services</h3>
-        <div id="catalog-services-table" class="overflow-x-auto"></div>
-      </div>
-
-      <div class="pos-surface rounded-2xl p-5 space-y-4">
-        <h3 class="font-display text-2xl font-bold text-[#1C1611]">Spare Parts &amp; Accessories (Inline Costing / Selling / Stock Edit)</h3>
-        <div id="catalog-parts-table" class="overflow-x-auto"></div>
-      </div>
-    </section>
-
-    <!-- 5. STOCK-IN / STOCK-OUT & SUPPLIER DIRECTORY -->
-    <section id="tab-stock" class="admin-panel hidden p-4 sm:p-6 max-w-7xl mx-auto space-y-6">
-      <div id="low-stock-banner" class="hidden pos-surface rounded-2xl p-4 bg-amber-50/80 border-amber-400/50 space-y-2"></div>
-
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <h2 class="font-display text-3xl sm:text-4xl font-bold text-[#1C1611]">Inventory Stock-In / Stock-Out &amp; Suppliers</h2>
-        <div class="flex flex-wrap gap-2">
-          <button id="open-stock-in-btn" type="button" class="px-4 py-2 rounded-xl bg-[#0F7648] text-white text-xs font-bold">+ Record Stock-In</button>
-          <button id="open-stock-out-btn" type="button" class="px-4 py-2 rounded-xl bg-[#1C1611] text-[#FAF8F4] text-xs font-bold">- Record Stock-Out</button>
-          <button id="add-supplier-btn" type="button" class="px-4 py-2 rounded-xl border border-[#1C1611]/20 bg-[#FFFCF6] text-xs font-semibold">+ Add Supplier</button>
-        </div>
-      </div>
-
-      <div class="grid lg:grid-cols-12 gap-6">
-        <div class="lg:col-span-7 min-w-0 pos-surface rounded-2xl p-5 space-y-3">
+        <!-- Storefront Hero, Logo & Craft Images Manager -->
+        <div class="pos-surface rounded-2xl p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="font-display text-2xl font-bold text-[#1C1611]">Stock Movement Ledger</h3>
-            <div class="flex items-center gap-2">
-              <div class="inline-flex p-0.5 rounded-lg bg-[#F1ECE2] border border-[#1C1611]/10 text-xs">
-                <button type="button" class="log-type-btn px-2.5 py-1 rounded font-semibold" data-log-type="ALL">All</button>
-                <button type="button" class="log-type-btn px-2.5 py-1 rounded font-semibold" data-log-type="IN">IN</button>
-                <button type="button" class="log-type-btn px-2.5 py-1 rounded font-semibold" data-log-type="OUT">OUT</button>
-                <button type="button" class="log-type-btn px-2.5 py-1 rounded font-semibold" data-log-type="SALE">SALE</button>
+            <div>
+              <h3 class="font-display text-2xl font-bold text-slate-900">Storefront Brand &amp; Showcase Images</h3>
+              <p class="text-xs text-slate-500">Change the Customer Portal logo, hero background, and studio showcase photos with instant live preview.</p>
+            </div>
+            <button id="save-site-media-btn" type="button" class="px-4 py-2 rounded-xl bg-emerald-700 text-white text-xs font-bold hover:bg-emerald-800">Save Storefront Media</button>
+          </div>
+          <div id="site-media-editor-grid" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+        </div>
+
+        <!-- Services Table (Inline 4-Tier Rates + Photo Upload/Edit) -->
+        <div class="pos-surface rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display text-2xl font-bold text-slate-900">Wash, Ceramic &amp; PPF Services (Inline Rate &amp; Image Edit)</h3>
+            <span class="text-xs text-slate-500">Rates save automatically on change</span>
+          </div>
+          <div id="catalog-services-table" class="overflow-x-auto"></div>
+        </div>
+
+        <!-- Spare Parts Table (Inline Cost, Selling, MRP, Stock + Photo Upload/Edit) -->
+        <div class="pos-surface rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display text-2xl font-bold text-slate-900">Spare Parts &amp; Accessories (Inline Rate, Stock &amp; Image Edit)</h3>
+            <span class="text-xs text-slate-500">Rates &amp; photos sync live</span>
+          </div>
+          <div id="catalog-parts-table" class="overflow-x-auto"></div>
+        </div>
+      </section>
+
+      <!-- 4. UNLIMITED REVIEW GENERATOR & 1-TAP GOOGLE REVIEW FUNNEL -->
+      <section id="tab-reviews" class="admin-panel hidden p-4 sm:p-6 max-w-7xl mx-auto space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="font-display text-3xl font-bold text-slate-900">Unlimited Backend Reviews &amp; 1-Tap Google System</h2>
+            <p class="text-sm text-slate-600">Generate unlimited unique comments in the backend, publish to your Customer Storefront, or direct any comment to Google Reviews in a single tap.</p>
+          </div>
+          <button id="rev-open-google-direct-btn" type="button" class="px-4 py-2.5 rounded-xl bg-amber-600 text-white text-xs font-bold hover:bg-amber-700 inline-flex items-center gap-2">
+            <span>Open Google Review Page</span>
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          </button>
+        </div>
+
+        <!-- Google Review Target URL + Generator Controls -->
+        <div class="grid lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-5 pos-surface rounded-2xl p-5 space-y-4">
+            <h3 class="font-display text-2xl font-bold text-slate-900">Unlimited Comment Generator</h3>
+
+            <div>
+              <label for="adm-google-url" class="block text-xs font-semibold text-slate-600 mb-1">Google Review System URL (1-Tap Destination)</label>
+              <div class="flex gap-2">
+                <input id="adm-google-url" type="url" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs" placeholder="https://maps.google.com/maps?cid=5094792611686717263" />
+                <button id="adm-save-google-url-btn" type="button" class="px-3 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold">Save URL</button>
               </div>
-              <input id="log-search-input" type="search" placeholder="Filter item..." class="px-3 py-1 rounded-lg border border-[#1C1611]/15 bg-white text-xs" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="gen-rev-cat" class="block text-xs font-semibold text-slate-600 mb-1">Service / Category</label>
+                <select id="gen-rev-cat" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">
+                  <option value="All">All Services &amp; Spares</option>
+                  <option value="Foam Wash">Foam Wash</option>
+                  <option value="9H Ceramic">9H Ceramic Coating</option>
+                  <option value="TPU PPF">Self-Healing TPU PPF</option>
+                  <option value="Interior Spa">Interior Spa</option>
+                  <option value="Seat Covers & Mats">Seat Covers &amp; 7D Mats</option>
+                  <option value="LED & Stereos">LED &amp; Android Stereos</option>
+                  <option value="Genuine Spares">Genuine Spares</option>
+                </select>
+              </div>
+              <div>
+                <label for="gen-rev-tone" class="block text-xs font-semibold text-slate-600 mb-1">Comment Style</label>
+                <select id="gen-rev-tone" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">
+                  <option value="Mixed">Mixed Styles</option>
+                  <option value="Balanced">Balanced</option>
+                  <option value="Detailed">Detailed Technical</option>
+                  <option value="Short & Crisp">Short &amp; Crisp</option>
+                  <option value="Hospitality">Hospitality &amp; Lounge</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label for="gen-rev-count" class="block text-xs font-semibold text-slate-600 mb-1">Batch Size</label>
+                <select id="gen-rev-count" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs tabular-nums">
+                  <option value="5">5 Comments</option>
+                  <option value="10" selected>10 Comments</option>
+                  <option value="25">25 Comments</option>
+                  <option value="50">50 Comments</option>
+                  <option value="100">100 Comments</option>
+                </select>
+              </div>
+              <div>
+                <label for="gen-rev-vehicle" class="block text-xs font-semibold text-slate-600 mb-1">Vehicle (Optional)</label>
+                <input id="gen-rev-vehicle" type="text" placeholder="Auto-varied" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs" />
+              </div>
+              <div>
+                <label for="gen-rev-rating" class="block text-xs font-semibold text-slate-600 mb-1">Rating</label>
+                <select id="gen-rev-rating" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs">
+                  <option value="5" selected>5 Stars</option>
+                  <option value="4">4 Stars</option>
+                </select>
+              </div>
+            </div>
+
+            <label class="flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+              <input id="gen-rev-autopub" type="checkbox" checked class="rounded border-slate-300 text-emerald-700" />
+              <span>Auto-publish generated comments to Customer Storefront</span>
+            </label>
+
+            <div class="flex flex-wrap gap-2">
+              <button id="gen-rev-btn" type="button" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-700 text-white text-xs font-bold hover:bg-emerald-800">
+                Generate Unlimited Comments
+              </button>
+              <button id="export-reviews-csv-btn" type="button" class="px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-semibold hover:bg-slate-50">
+                Export CSV
+              </button>
             </div>
           </div>
-          <div id="stock-ledger-list" class="max-h-[460px] overflow-y-auto space-y-2 atelier-scroll"></div>
-        </div>
 
-        <div class="lg:col-span-5 min-w-0 pos-surface rounded-2xl p-5 space-y-3">
-          <h3 class="font-display text-2xl font-bold text-[#1C1611]">Supplier Directory</h3>
-          <div id="suppliers-list" class="space-y-3"></div>
-        </div>
-      </div>
-    </section>
+          <!-- Generated & Customer Comments Feed -->
+          <div class="lg:col-span-7 pos-surface rounded-2xl p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="font-display text-2xl font-bold text-slate-900">Backend Comments Bank (<span id="admin-reviews-total">0</span>)</h3>
+                <p class="text-xs text-slate-500">Click "1-Tap Google Review" on any comment to copy it and open Google Reviews immediately.</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <input id="admin-reviews-search" type="search" placeholder="Search comments..." class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs" />
+                <button id="admin-reviews-pub-all-btn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-semibold">Publish All</button>
+              </div>
+            </div>
 
-    <!-- 6. BILL HISTORY, EXPORT & SAFE CLEARANCE -->
-    <section id="tab-bills" class="admin-panel hidden p-4 sm:p-6 max-w-7xl mx-auto space-y-6">
-      <div class="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h2 class="font-display text-3xl sm:text-4xl font-bold text-[#1C1611]">Invoice History &amp; Backup Clearance</h2>
-          <p class="text-sm text-[#655B51]">Reprint thermal/A4 receipts, dispatch WhatsApp bills, export CSV/JSON, or execute PIN-authorized clearance.</p>
-        </div>
-        <div class="flex flex-wrap gap-2">
-          <input id="bills-search" type="search" placeholder="Search bill no, customer, vehicle..." class="px-3.5 py-2 rounded-xl border border-[#1C1611]/15 bg-white text-xs" />
-          <button id="export-csv-btn" type="button" class="px-3.5 py-2 rounded-xl border border-[#1C1611]/20 bg-[#FFFCF6] text-xs font-semibold">Export Excel CSV</button>
-          <button id="export-json-btn" type="button" class="px-3.5 py-2 rounded-xl border border-[#1C1611]/20 bg-[#FFFCF6] text-xs font-semibold">Backup JSON</button>
-          <button id="clear-bills-btn" type="button" class="px-3.5 py-2 rounded-xl bg-[#B42318] text-white text-xs font-bold hover:bg-[#911B12]">Backup &amp; Clear Bills</button>
-        </div>
-      </div>
+            <div id="admin-reviews-list" class="max-h-[540px] overflow-y-auto space-y-3 pr-1 atelier-scroll"></div>
 
-      <div id="bills-history-list" class="pos-surface rounded-2xl p-4 overflow-x-auto"></div>
-    </section>
-
-    <!-- 7. SHOP SETTINGS & SECURITY AUDIT LOG -->
-    <section id="tab-settings" class="admin-panel hidden p-4 sm:p-6 max-w-5xl mx-auto space-y-6">
-      <form id="settings-form" class="pos-surface rounded-2xl p-6 space-y-4">
-        <h2 class="font-display text-3xl font-bold text-[#1C1611]">Shop Configuration &amp; Security</h2>
-        <div class="grid sm:grid-cols-2 gap-4 text-sm">
-          <div>
-            <label class="block text-xs font-semibold text-[#655B51] mb-1">Shop Name</label>
-            <input id="set-shop-name" type="text" required class="w-full px-3.5 py-2.5 rounded-xl border border-[#1C1611]/15 bg-white" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-[#655B51] mb-1">Proprietor</label>
-            <input id="set-proprietor" type="text" required class="w-full px-3.5 py-2.5 rounded-xl border border-[#1C1611]/15 bg-white" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-[#655B51] mb-1">Phone / WhatsApp</label>
-            <input id="set-phone" type="text" required class="w-full px-3.5 py-2.5 rounded-xl border border-[#1C1611]/15 bg-white" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-[#655B51] mb-1">UPI ID</label>
-            <input id="set-upi" type="text" required class="w-full px-3.5 py-2.5 rounded-xl border border-[#1C1611]/15 bg-white" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-[#655B51] mb-1">GSTIN (Shown only when GST is ON)</label>
-            <input id="set-gstin" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-[#1C1611]/15 bg-white uppercase" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-[#655B51] mb-1">Default Studio Bay Capacity</label>
-            <input id="set-bay-cap" type="number" min="1" max="12" required class="w-full px-3.5 py-2.5 rounded-xl border border-[#1C1611]/15 bg-white tabular-nums" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-[#655B51] mb-1">Inactivity Auto-Lock (Minutes)</label>
-            <input id="set-autolock" type="number" min="1" max="120" required class="w-full px-3.5 py-2.5 rounded-xl border border-[#1C1611]/15 bg-white tabular-nums" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-[#655B51] mb-1">New Admin PIN (Leave blank to keep current)</label>
-            <input id="set-new-pin" type="password" inputmode="numeric" maxlength="12" placeholder="4-12 digits" class="w-full px-3.5 py-2.5 rounded-xl border border-[#1C1611]/15 bg-white" />
+            <div class="pt-2 border-t border-slate-200 flex items-center justify-between">
+              <span class="text-xs text-slate-500">Need more unique comments? Generate endlessly in batches.</span>
+              <button id="gen-rev-more-btn" type="button" class="px-4 py-2 rounded-xl bg-amber-600 text-white text-xs font-bold hover:bg-amber-700">
+                + Generate 15 More Unlimited
+              </button>
+            </div>
           </div>
         </div>
-        <button type="submit" class="px-6 py-2.5 rounded-xl bg-[#0F7648] text-white text-sm font-bold hover:bg-[#0B5D38]">Save Shop Settings</button>
-      </form>
+      </section>
 
-      <div class="pos-surface rounded-2xl p-6 space-y-3">
-        <h3 class="font-display text-2xl font-bold text-[#1C1611]">Security &amp; Financial Audit Trail</h3>
-        <div id="audit-trail-list" class="max-h-64 overflow-y-auto space-y-1.5 text-xs atelier-scroll"></div>
-      </div>
-    </section>
-  </main>
+      <!-- 5. DEDICATED AUDIT TRAIL INSPECTOR -->
+      <section id="tab-audit" class="admin-panel hidden p-4 sm:p-6 max-w-7xl mx-auto space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="font-display text-3xl font-bold text-slate-900">Complete Studio Audit Trail</h2>
+            <p class="text-sm text-slate-600">Tracks every price change, image upload, catalog edit, POS invoice, void, stock movement, booking, and review event with before/after values.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="audit-export-csv-btn" type="button" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold hover:bg-slate-50">Export Audit CSV</button>
+            <button id="audit-export-json-btn" type="button" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold hover:bg-slate-50">Export Audit JSON</button>
+          </div>
+        </div>
+
+        <div id="audit-kpi-row" class="grid grid-cols-2 md:grid-cols-4 gap-4"></div>
+
+        <div class="pos-surface rounded-2xl p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div id="audit-category-pills" class="flex flex-wrap gap-1.5"></div>
+            <input id="audit-search-input" type="search" placeholder="Search action, item, actor, diff..." class="w-full sm:w-64 px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-xs" />
+          </div>
+          <div id="audit-inspector-list" class="max-h-[540px] overflow-y-auto space-y-2 atelier-scroll"></div>
+        </div>
+      </section>
+
+      <!-- 6. STOCK-IN / STOCK-OUT & SUPPLIER DIRECTORY -->
+      <section id="tab-stock" class="admin-panel hidden p-4 sm:p-6 max-w-7xl mx-auto space-y-6">
+        <div id="low-stock-banner" class="hidden pos-surface rounded-2xl p-4 bg-amber-50 border-amber-300 space-y-2"></div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h2 class="font-display text-3xl font-bold text-slate-900">Inventory Stock-In / Stock-Out &amp; Suppliers</h2>
+          <div class="flex flex-wrap gap-2">
+            <button id="open-stock-in-btn" type="button" class="px-4 py-2 rounded-xl bg-emerald-700 text-white text-xs font-bold">+ Record Stock-In</button>
+            <button id="open-stock-out-btn" type="button" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">- Record Stock-Out</button>
+            <button id="add-supplier-btn" type="button" class="px-4 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold">+ Add Supplier</button>
+          </div>
+        </div>
+
+        <div class="grid lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-7 min-w-0 pos-surface rounded-2xl p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-display text-2xl font-bold text-slate-900">Stock Movement Ledger</h3>
+              <div class="flex items-center gap-2">
+                <div class="inline-flex p-0.5 rounded-lg bg-slate-100 border border-slate-200 text-xs">
+                  <button type="button" class="log-type-btn px-2.5 py-1 rounded font-semibold" data-log-type="ALL">All</button>
+                  <button type="button" class="log-type-btn px-2.5 py-1 rounded font-semibold" data-log-type="IN">IN</button>
+                  <button type="button" class="log-type-btn px-2.5 py-1 rounded font-semibold" data-log-type="OUT">OUT</button>
+                  <button type="button" class="log-type-btn px-2.5 py-1 rounded font-semibold" data-log-type="SALE">SALE</button>
+                </div>
+                <input id="log-search-input" type="search" placeholder="Filter item..." class="px-3 py-1 rounded-lg border border-slate-300 bg-white text-xs" />
+              </div>
+            </div>
+            <div id="stock-ledger-list" class="max-h-[460px] overflow-y-auto space-y-2 atelier-scroll"></div>
+          </div>
+
+          <div class="lg:col-span-5 min-w-0 pos-surface rounded-2xl p-5 space-y-3">
+            <h3 class="font-display text-2xl font-bold text-slate-900">Supplier Directory</h3>
+            <div id="suppliers-list" class="space-y-3"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. EXECUTIVE ANALYTICS DASHBOARD -->
+      <section id="tab-analytics" class="admin-panel hidden p-4 sm:p-6 max-w-7xl mx-auto space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="font-display text-3xl font-bold text-slate-900">Executive Revenue &amp; Studio Analytics</h2>
+            <p class="text-sm text-slate-600">Real-time financial rollup, margin performance, and bay demand across Pushpa Car Gallery.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="inline-flex p-1 rounded-xl bg-slate-200/70 border border-slate-300">
+              <button type="button" class="ana-period-btn px-3 py-1.5 rounded-lg text-xs font-semibold" data-period="today">Today</button>
+              <button type="button" class="ana-period-btn px-3 py-1.5 rounded-lg text-xs font-semibold" data-period="7d">7 Days</button>
+              <button type="button" class="ana-period-btn px-3 py-1.5 rounded-lg text-xs font-semibold" data-period="30d">30 Days</button>
+              <button type="button" class="ana-period-btn px-3 py-1.5 rounded-lg text-xs font-semibold" data-period="all">All Time</button>
+            </div>
+            <button id="ana-export-csv-btn" type="button" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold hover:bg-slate-50">Export Excel CSV</button>
+          </div>
+        </div>
+
+        <div id="ana-kpi-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4"></div>
+        <div id="ana-rollup-strip" class="grid md:grid-cols-3 gap-4"></div>
+
+        <div class="grid lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-7 min-w-0 overflow-hidden pos-surface rounded-2xl p-4 sm:p-5">
+            <h3 class="font-display text-2xl font-bold text-slate-900 mb-3">Daily Revenue vs. Est. Net Profit</h3>
+            <div class="relative h-72 w-full">
+              <canvas id="chart-revenue-profit"></canvas>
+            </div>
+          </div>
+          <div class="lg:col-span-5 min-w-0 overflow-hidden pos-surface rounded-2xl p-4 sm:p-5">
+            <h3 class="font-display text-2xl font-bold text-slate-900 mb-3">Payment Mode Split</h3>
+            <div class="relative h-72 w-full">
+              <canvas id="chart-payment-split"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="pos-surface rounded-2xl p-4 sm:p-5 min-w-0 overflow-hidden">
+          <h3 class="font-display text-2xl font-bold text-slate-900 mb-3">Top Selling Services &amp; Spare Parts</h3>
+          <div class="relative h-72 w-full">
+            <canvas id="chart-top-sellers"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. BILL HISTORY, EXPORT & SAFE CLEARANCE -->
+      <section id="tab-bills" class="admin-panel hidden p-4 sm:p-6 max-w-7xl mx-auto space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="font-display text-3xl font-bold text-slate-900">Invoice History &amp; Backup Clearance</h2>
+            <p class="text-sm text-slate-600">Reprint thermal/A4 receipts, dispatch WhatsApp bills, export CSV/JSON, or execute PIN-authorized clearance.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <input id="bills-search" type="search" placeholder="Search bill no, customer, vehicle..." class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-xs" />
+            <button id="export-csv-btn" type="button" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold">Export Excel CSV</button>
+            <button id="export-json-btn" type="button" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold">Backup JSON</button>
+            <button id="clear-bills-btn" type="button" class="px-3.5 py-2 rounded-xl bg-red-700 text-white text-xs font-bold hover:bg-red-800">Backup &amp; Clear Bills</button>
+          </div>
+        </div>
+
+        <div id="bills-history-list" class="pos-surface rounded-2xl p-4 overflow-x-auto"></div>
+      </section>
+
+      <!-- 9. SHOP SETTINGS -->
+      <section id="tab-settings" class="admin-panel hidden p-4 sm:p-6 max-w-5xl mx-auto space-y-6">
+        <form id="settings-form" class="pos-surface rounded-2xl p-6 space-y-4">
+          <h2 class="font-display text-3xl font-bold text-slate-900">Shop Configuration &amp; Security</h2>
+          <div class="grid sm:grid-cols-2 gap-4 text-sm">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Shop Name</label>
+              <input id="set-shop-name" type="text" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Proprietor</label>
+              <input id="set-proprietor" type="text" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Phone / WhatsApp</label>
+              <input id="set-phone" type="text" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">UPI ID</label>
+              <input id="set-upi" type="text" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">GSTIN (Shown only when GST is ON)</label>
+              <input id="set-gstin" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white uppercase" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Google Review Destination URL</label>
+              <input id="set-google-url" type="url" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Default Studio Bay Capacity</label>
+              <input id="set-bay-cap" type="number" min="1" max="12" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white tabular-nums" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Inactivity Auto-Lock (Minutes)</label>
+              <input id="set-autolock" type="number" min="1" max="120" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white tabular-nums" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-600 mb-1">New Admin PIN (Leave blank to keep current)</label>
+              <input id="set-new-pin" type="password" inputmode="numeric" maxlength="12" placeholder="4-12 digits" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white" />
+            </div>
+          </div>
+          <button type="submit" class="px-6 py-2.5 rounded-xl bg-emerald-700 text-white text-sm font-bold hover:bg-emerald-800">Save Shop Settings</button>
+        </form>
+      </section>
+    </main>
+  </div>
 
   <!-- Live Receipt Preview Modal -->
   <div id="receipt-preview-modal" class="fixed inset-0 z-[80] hidden flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm" role="dialog" aria-modal="true">
-    <div class="w-full max-w-2xl max-h-[90vh] rounded-3xl bg-[#FFFCF6] border border-[#1C1611]/20 shadow-2xl flex flex-col overflow-hidden">
-      <div class="px-6 py-4 border-b border-[#1C1611]/10 flex items-center justify-between">
-        <h3 class="font-display text-2xl font-bold text-[#1C1611]">Receipt &amp; Print Preview</h3>
+    <div class="w-full max-w-2xl max-h-[90vh] rounded-3xl bg-white border border-slate-200 shadow-2xl flex flex-col overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+        <h3 class="font-display text-2xl font-bold text-slate-900">Receipt &amp; Print Preview</h3>
         <div class="flex items-center gap-2">
-          <button id="modal-print-btn" type="button" class="px-4 py-2 rounded-xl bg-[#0F7648] text-white text-xs font-bold">Print Now</button>
-          <button id="close-preview-modal" type="button" class="px-3 py-2 rounded-xl border border-[#1C1611]/20 text-xs font-semibold">Close</button>
+          <button id="modal-print-btn" type="button" class="px-4 py-2 rounded-xl bg-emerald-700 text-white text-xs font-bold">Print Now</button>
+          <button id="close-preview-modal" type="button" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">Close</button>
         </div>
       </div>
-      <div id="receipt-preview-body" class="p-6 overflow-y-auto bg-neutral-100 flex justify-center atelier-scroll"></div>
+      <div id="receipt-preview-body" class="p-6 overflow-y-auto bg-slate-100 flex justify-center atelier-scroll"></div>
     </div>
   </div>
 
   <!-- Generic Form Modal for Catalog / Stock-In / Stock-Out / Suppliers / Custom Charge -->
   <div id="entity-modal" class="fixed inset-0 z-[85] hidden flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm" role="dialog" aria-modal="true">
-    <div class="w-full max-w-lg max-h-[90vh] rounded-3xl bg-[#FFFCF6] border border-[#1C1611]/20 shadow-2xl flex flex-col overflow-hidden">
-      <div class="px-6 py-4 border-b border-[#1C1611]/10 flex items-center justify-between">
-        <h3 id="entity-modal-title" class="font-display text-2xl font-bold text-[#1C1611]">Edit</h3>
-        <button id="close-entity-modal" type="button" class="px-3 py-1.5 rounded-xl border border-[#1C1611]/20 text-xs font-semibold">Close</button>
+    <div class="w-full max-w-lg max-h-[90vh] rounded-3xl bg-white border border-slate-200 shadow-2xl flex flex-col overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+        <h3 id="entity-modal-title" class="font-display text-2xl font-bold text-slate-900">Edit</h3>
+        <button id="close-entity-modal" type="button" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-semibold">Close</button>
       </div>
       <form id="entity-modal-form" class="p-6 space-y-3.5 overflow-y-auto text-sm atelier-scroll"></form>
     </div>
