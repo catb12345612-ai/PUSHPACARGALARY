@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Pushpa Car Gallery | Luxury Detailing Studio, Slot Booking &amp; Genuine Car Spares - Khammam</title>
   <meta name="description" content="Pushpa Car Gallery, Khammam: Bespoke Foam Wash, 9H Ceramic Coating, Self-Healing PPF, Genuine Maruti &amp; Multi-Brand Spare Parts, and Real-Time Bay Slot Booking." />
-  <link rel="icon" type="image/jpeg" href="pushpacarlogo.jpg" />
+  <link id="site-favicon" rel="icon" type="image/jpeg" href="pushpacarlogo.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <link rel="stylesheet" href="styles.css" />
@@ -17,48 +17,48 @@
   <!-- Scroll Progress Bar -->
   <div id="scroll-progress" class="fixed top-0 left-0 h-[2px] bg-gradient-to-r from-[#B91C1C] via-[#D98B2B] to-[#F0B254] z-[60] w-0 transition-[width] duration-75"></div>
 
-  <!-- Top Navigation -->
-  <header id="site-header" class="fixed top-0 inset-x-0 z-50 transition-all duration-300">
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-2 sm:gap-4">
-      <a href="#hero" class="flex items-center gap-2.5 sm:gap-3 group min-w-0">
-        <img src="pushpacarlogo.jpg" alt="Pushpa Car Gallery Crest" class="h-10 w-10 sm:h-11 sm:w-11 shrink-0 rounded-xl object-cover border border-white/15 shadow-lg group-hover:border-[#D98B2B]/60 transition-colors" />
+  <!-- Top Navigation (Single-Line Masthead + Admin Portal Access) -->
+  <header id="site-header" class="fixed top-0 inset-x-0 z-50 transition-[background-color,border-color] duration-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-3">
+      <a href="#hero" class="flex items-center gap-3 group min-w-0">
+        <img id="brand-logo-img" src="pushpacarlogo.jpg" alt="Pushpa Car Gallery" class="h-10 w-10 sm:h-11 sm:w-11 shrink-0 rounded-xl object-cover border border-white/15 shadow-lg group-hover:border-[#D98B2B]/60 transition-colors" />
         <div class="min-w-0">
-          <span class="font-crest text-sm sm:text-lg tracking-wider text-white block leading-none truncate">PUSHPA CAR GALLERY</span>
-          <span class="text-[10px] sm:text-[11px] text-[#D98B2B] tracking-widest uppercase block mt-1 truncate">Khammam Detailing Atelier</span>
+          <span id="brand-title-text" class="font-display text-xl sm:text-2xl font-bold tracking-tight text-white block leading-none truncate">Pushpa Car Gallery</span>
+          <span class="text-xs text-[#F0B254] block mt-0.5 truncate">Khammam Detailing Atelier</span>
         </div>
       </a>
 
-      <nav class="hidden lg:flex items-center gap-7 text-sm font-medium text-[#E5E7EB]/85">
+      <nav class="hidden lg:flex items-center gap-6 text-sm font-medium text-[#E5E7EB]/90">
         <a href="#craft" class="hover:text-[#F0B254] transition-colors">Studio Craft</a>
         <a href="#services" class="hover:text-[#F0B254] transition-colors">Wash &amp; Coatings</a>
         <a href="#booking" class="hover:text-[#F0B254] transition-colors">Book Bay Slot</a>
         <a href="#spares" class="hover:text-[#F0B254] transition-colors">Genuine Spares</a>
         <a href="#tracker" class="hover:text-[#F0B254] transition-colors">Live Tracker</a>
-        <a href="#location" class="hover:text-[#F0B254] transition-colors">Visit Khammam</a>
+        <a href="#reviews" class="hover:text-[#F0B254] transition-colors">Google Reviews</a>
       </nav>
 
-      <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-        <div id="live-shop-status" class="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-full obsidian-glass text-xs font-medium text-[#E5E7EB]">
-          <span class="h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
+      <div class="flex items-center gap-2 shrink-0">
+        <div id="live-shop-status" class="hidden xl:inline-flex items-center gap-2 px-3 py-1.5 rounded-full obsidian-glass text-xs font-medium text-[#E5E7EB]">
+          <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
           <span>Checking Bay Status</span>
         </div>
 
-        <button id="open-cart-btn" type="button" class="relative inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-2 rounded-xl obsidian-glass hover:border-[#D98B2B]/60 text-xs sm:text-sm font-medium text-white transition-all" aria-label="Open Parts Cart">
+        <button id="open-cart-btn" type="button" class="relative inline-flex items-center gap-2 px-3 py-2 rounded-xl obsidian-glass hover:border-[#D98B2B]/60 text-sm font-medium text-white transition-colors" aria-label="Open Parts Cart">
           <svg class="w-4 h-4 text-[#F0B254]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
           <span class="hidden sm:inline">Cart</span>
-          <span id="cart-count-badge" class="tabular-nums inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-[#D98B2B] text-[#0A0A0C] text-xs font-bold">0</span>
+          <span id="cart-count-badge" class="tabular-nums inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-[#D98B2B] text-[#09090C] text-xs font-bold">0</span>
         </button>
 
-        <a href="admin.html" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl border border-white/15 hover:border-[#D98B2B]/60 text-xs font-semibold text-[#E5E7EB] hover:text-white transition-colors" aria-label="Owner POS">
-          <svg class="w-3.5 h-3.5 text-[#D98B2B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-          <span class="hidden md:inline">Owner POS</span>
+        <a href="admin.html" class="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl bg-white/10 border border-white/20 hover:border-[#D98B2B] hover:bg-[#D98B2B] hover:text-[#09090C] text-xs sm:text-sm font-semibold text-white transition-colors" aria-label="Open Admin Console">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span>Admin</span>
         </a>
       </div>
     </div>
   </header>
 
   <!-- 1. Full-Bleed Unobstructed Cinematic Video Hero -->
-  <section id="hero" class="relative min-h-[100dvh] flex items-end pb-16 sm:pb-24 pt-28 overflow-hidden bg-[#0A0A0C]">
+  <section id="hero" class="relative min-h-[100dvh] flex items-end pb-16 sm:pb-24 pt-28 overflow-hidden bg-[#09090C]">
     <div id="hero-video-wrap" class="absolute inset-0 will-change-transform">
       <video
         id="hero-video"
@@ -69,36 +69,31 @@
         playsinline
         poster="assets/service-ceramic.jpg"
       >
-        <source src="Man_washing_sports_car_a06be916_1080p.mp4" type="video/mp4" />
+        <source id="hero-video-source" src="Man_washing_sports_car_a06be916_1080p.mp4" type="video/mp4" />
       </video>
-      <div class="absolute inset-0 bg-gradient-to-t from-[#0A0A0C] via-[#0A0A0C]/45 to-[#0A0A0C]/55"></div>
-      <div class="absolute inset-0 bg-gradient-to-r from-[#0A0A0C]/85 via-[#0A0A0C]/25 to-transparent"></div>
+      <img id="hero-fallback-img" src="assets/service-ceramic.jpg" alt="Pushpa Car Gallery Studio" class="hidden w-full h-full object-cover object-center" />
+      <div class="absolute inset-0 bg-gradient-to-t from-[#09090C] via-[#09090C]/45 to-[#09090C]/55"></div>
+      <div class="absolute inset-0 bg-gradient-to-r from-[#09090C]/85 via-[#09090C]/30 to-transparent"></div>
     </div>
 
     <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
       <div class="max-w-3xl">
-        <div class="inline-flex items-center gap-3 px-3.5 py-2 rounded-full obsidian-glass mb-6">
-          <img src="pushpacarlogo.jpg" alt="Pushpa Car Gallery" class="w-6 h-6 rounded-full object-cover border border-[#D98B2B]/40" />
-          <span id="hero-bay-pill" class="text-xs font-medium tracking-wide text-[#F0B254]">Bypass Road, Khammam : Studio Bays Live</span>
-        </div>
-
         <h1 class="font-display text-5xl sm:text-7xl lg:text-[5.25rem] font-semibold text-white leading-[0.95] tracking-tight">
           Precision Detailing &amp; Genuine Automotive Craft.
         </h1>
 
-        <p class="mt-5 text-base sm:text-lg text-[#E5E7EB]/85 max-w-xl leading-relaxed">
-          From 9H Nano Ceramic armour and self-healing TPU PPF to genuine Maruti and multi-brand spares installed by master technicians in Khammam.
+        <p class="mt-5 text-base sm:text-lg text-[#E5E7EB]/90 max-w-xl leading-relaxed">
+          9H Ceramic armour, self-healing TPU PPF, and genuine multi-brand spares installed by master technicians in Khammam.
         </p>
 
         <div class="mt-8 flex flex-wrap items-center gap-4">
-          <a href="#booking" class="magnetic-btn inline-flex items-center gap-2.5 px-7 py-3.5 rounded-xl bg-gradient-to-r from-[#D98B2B] to-[#F0B254] text-[#0A0A0C] font-semibold text-sm sm:text-base shadow-xl shadow-[#D98B2B]/25 hover:brightness-110 transition-all">
+          <a href="#booking" class="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-xl bg-gradient-to-r from-[#D98B2B] to-[#F0B254] text-[#09090C] font-bold text-sm sm:text-base shadow-xl shadow-[#D98B2B]/25 hover:brightness-110 transition-[filter,transform]">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-            <span>Book Wash Slot</span>
+            <span>Book Studio Bay Slot</span>
           </a>
 
-          <a href="#spares" class="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-xl obsidian-glass text-white font-semibold text-sm sm:text-base hover:border-[#D98B2B]/60 transition-all">
-            <svg class="w-4 h-4 text-[#F0B254]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
-            <span>Shop Spare Parts</span>
+          <a href="#reviews" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl obsidian-glass text-white font-semibold text-sm sm:text-base hover:border-[#D98B2B]/60 transition-colors">
+            <span>1-Tap Google Review</span>
           </a>
         </div>
       </div>
@@ -106,41 +101,41 @@
   </section>
 
   <!-- 2. Studio Craft Chapter -->
-  <section id="craft" class="py-20 sm:py-28 bg-[#0A0A0C] border-t border-white/10">
+  <section id="craft" class="py-20 sm:py-28 bg-[#09090C] border-t border-white/10">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="grid lg:grid-cols-12 gap-10 lg:gap-14 items-center">
         <div class="lg:col-span-5 reveal-block">
           <h2 class="font-display text-4xl sm:text-5xl font-semibold text-white leading-[1.05]">
             Built around transparency, genuine parts, and zero-rush care.
           </h2>
-          <p class="mt-5 text-base text-[#9CA3AF] leading-relaxed">
-            Led by proprietor Vijay beside TVS Vajra Showroom on Bypass Road, Pushpa Car Gallery pairs dust-controlled detailing bays with direct multi-brand spare part fitment and complimentary lounge hospitality while your car is perfected.
+          <p class="mt-5 text-base text-[#9CA3AF] leading-relaxed max-w-[65ch]">
+            Led by proprietor <span id="craft-proprietor">Vijay</span> beside TVS Vajra Showroom on Bypass Road, Pushpa Car Gallery pairs dust-controlled detailing bays with direct multi-brand spare part fitment and complimentary lounge hospitality.
           </p>
           <div class="mt-8 grid grid-cols-2 gap-4">
-            <div class="p-4 rounded-2xl bg-[#121216] border border-white/10">
+            <div class="p-4 rounded-2xl bg-[#111116] border border-white/10">
               <p class="font-display text-3xl font-semibold text-[#F0B254] tabular-nums">4.7 / 5</p>
-              <p class="mt-1 text-xs text-[#9CA3AF]">Justdial &amp; Google Verified Rating</p>
+              <p class="mt-1 text-sm text-[#9CA3AF]">Verified Studio Rating</p>
             </div>
-            <div class="p-4 rounded-2xl bg-[#121216] border border-white/10">
+            <div class="p-4 rounded-2xl bg-[#111116] border border-white/10">
               <p class="font-display text-3xl font-semibold text-white tabular-nums">100%</p>
-              <p class="mt-1 text-xs text-[#9CA3AF]">Warranty-Backed Genuine Spares</p>
+              <p class="mt-1 text-sm text-[#9CA3AF]">Warranty-Backed Spares</p>
             </div>
           </div>
         </div>
 
         <div class="lg:col-span-7 grid sm:grid-cols-2 gap-5 reveal-block">
-          <div class="rounded-3xl overflow-hidden border border-white/10 bg-[#121216] sm:translate-y-4">
-            <img src="assets/service-ceramic.jpg" alt="9H Nano Ceramic Studio Bay" class="w-full h-60 object-cover" loading="lazy" />
+          <div class="rounded-3xl overflow-hidden border border-white/10 bg-[#111116] sm:translate-y-4">
+            <img id="craft-1-img" src="assets/service-ceramic.jpg" alt="Warm-Lit Coating Bays" class="w-full h-60 object-cover" loading="lazy" />
             <div class="p-5">
-              <h3 class="font-display text-2xl font-semibold text-white">Warm-Lit Coating Bays</h3>
-              <p class="mt-1.5 text-sm text-[#9CA3AF]">Multi-stage rotary correction and IR-cured 9H ceramic &amp; graphene shielding.</p>
+              <h3 id="craft-1-title" class="font-display text-2xl font-semibold text-white">Warm-Lit Coating Bays</h3>
+              <p id="craft-1-desc" class="mt-1.5 text-sm text-[#9CA3AF]">Multi-stage rotary correction and IR-cured 9H ceramic and graphene shielding.</p>
             </div>
           </div>
-          <div class="rounded-3xl overflow-hidden border border-white/10 bg-[#121216]">
-            <img src="assets/service-ppf.jpg" alt="Self-Healing TPU PPF Application" class="w-full h-60 object-cover" loading="lazy" />
+          <div class="rounded-3xl overflow-hidden border border-white/10 bg-[#111116]">
+            <img id="craft-2-img" src="assets/service-ppf.jpg" alt="Lounge Hospitality" class="w-full h-60 object-cover" loading="lazy" />
             <div class="p-5">
-              <h3 class="font-display text-2xl font-semibold text-white">Lounge Hospitality</h3>
-              <p class="mt-1.5 text-sm text-[#9CA3AF]">Relax with complimentary tea, coffee, or fresh juice while tracking every bay stage live.</p>
+              <h3 id="craft-2-title" class="font-display text-2xl font-semibold text-white">Lounge Hospitality</h3>
+              <p id="craft-2-desc" class="mt-1.5 text-sm text-[#9CA3AF]">Relax with complimentary tea, coffee, or fresh juice while tracking every bay stage live.</p>
             </div>
           </div>
         </div>
@@ -149,7 +144,7 @@
   </section>
 
   <!-- 3. Car Wash, PPF, Ceramic & Detailing Catalog -->
-  <section id="services" class="py-20 sm:py-28 bg-[#121216] border-t border-white/10">
+  <section id="services" class="py-20 sm:py-28 bg-[#111116] border-t border-white/10">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 reveal-block">
         <div>
@@ -157,29 +152,25 @@
             Wash, Ceramic &amp; PPF Packages
           </h2>
           <p class="mt-2.5 text-base text-[#9CA3AF] max-w-2xl">
-            Select your vehicle body type to see live transparent pricing synced directly from the studio counter.
+            Select your vehicle body type to view live transparent pricing synced directly from the studio counter.
           </p>
         </div>
 
-        <!-- Vehicle Type Segmented Switcher -->
-        <div class="inline-flex p-1.5 rounded-2xl bg-[#0A0A0C] border border-white/10 self-start" role="tablist" aria-label="Vehicle Type Pricing Selector">
-          <button type="button" class="vehicle-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all" data-vehicle="Hatchback">Hatchback</button>
-          <button type="button" class="vehicle-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all" data-vehicle="Sedan">Sedan</button>
-          <button type="button" class="vehicle-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all" data-vehicle="SUV">SUV</button>
-          <button type="button" class="vehicle-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all" data-vehicle="Luxury">Luxury</button>
+        <div class="inline-flex p-1.5 rounded-2xl bg-[#09090C] border border-white/10 self-start" role="tablist" aria-label="Vehicle Type Pricing Selector">
+          <button type="button" class="vehicle-tab px-4 py-2 rounded-xl text-sm font-semibold transition-colors" data-vehicle="Hatchback">Hatchback</button>
+          <button type="button" class="vehicle-tab px-4 py-2 rounded-xl text-sm font-semibold transition-colors" data-vehicle="Sedan">Sedan</button>
+          <button type="button" class="vehicle-tab px-4 py-2 rounded-xl text-sm font-semibold transition-colors" data-vehicle="SUV">SUV</button>
+          <button type="button" class="vehicle-tab px-4 py-2 rounded-xl text-sm font-semibold transition-colors" data-vehicle="Luxury">Luxury</button>
         </div>
       </div>
 
-      <!-- Service Category Filter -->
       <div id="service-category-pills" class="mt-7 flex flex-wrap gap-2"></div>
-
-      <!-- Services Grid -->
       <div id="services-grid" class="mt-8 grid md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
     </div>
   </section>
 
   <!-- 4. Real-Time Slot Booking Engine -->
-  <section id="booking" class="py-20 sm:py-28 bg-[#0A0A0C] border-t border-white/10">
+  <section id="booking" class="py-20 sm:py-28 bg-[#09090C] border-t border-white/10">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="reveal-block">
         <h2 class="font-display text-4xl sm:text-5xl font-semibold text-white">
@@ -191,28 +182,27 @@
       </div>
 
       <div class="mt-10 grid lg:grid-cols-12 gap-8 items-start">
-        <!-- Left: Date Strip + Hourly Slots + Selected Packages -->
         <div class="lg:col-span-7 min-w-0 space-y-6 reveal-block">
-          <div class="p-4 sm:p-6 rounded-3xl bg-[#121216] border border-white/10 min-w-0">
+          <div class="p-4 sm:p-6 rounded-3xl bg-[#111116] border border-white/10 min-w-0">
             <div class="flex items-center justify-between mb-4">
               <h3 class="font-display text-2xl font-semibold text-white">1. Choose Date (Next 15 Days)</h3>
-              <span id="selected-date-readout" class="text-xs font-medium text-[#F0B254]"></span>
+              <span id="selected-date-readout" class="text-sm font-medium text-[#F0B254]"></span>
             </div>
             <div id="booking-date-strip" class="flex gap-2.5 overflow-x-auto pb-2 atelier-scroll w-full max-w-full"></div>
           </div>
 
-          <div class="p-5 sm:p-6 rounded-3xl bg-[#121216] border border-white/10">
+          <div class="p-5 sm:p-6 rounded-3xl bg-[#111116] border border-white/10">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
               <h3 class="font-display text-2xl font-semibold text-white">2. Select Hourly Bay Time</h3>
-              <span class="text-xs text-[#9CA3AF]">Mon-Fri &amp; Sun: 9 AM - 10 PM | Sat: 10 AM - 10 PM</span>
+              <span class="text-sm text-[#9CA3AF]">Mon-Fri &amp; Sun: 9 AM - 10 PM | Sat: 10 AM - 10 PM</span>
             </div>
             <div id="booking-slots-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
           </div>
 
-          <div class="p-5 sm:p-6 rounded-3xl bg-[#121216] border border-white/10">
+          <div class="p-5 sm:p-6 rounded-3xl bg-[#111116] border border-white/10">
             <div class="flex items-center justify-between mb-3">
               <h3 class="font-display text-2xl font-semibold text-white">Selected Services (<span id="booking-vehicle-label">SUV</span>)</h3>
-              <a href="#services" class="text-xs font-semibold text-[#F0B254] hover:underline">Add / Change Packages</a>
+              <a href="#services" class="text-sm font-semibold text-[#F0B254] hover:underline">Change Packages</a>
             </div>
             <div id="selected-services-summary" class="space-y-2 text-sm text-[#9CA3AF]"></div>
             <div class="mt-4 pt-4 border-t border-white/10 flex items-center justify-between">
@@ -222,57 +212,55 @@
           </div>
         </div>
 
-        <!-- Right: Customer & Vehicle Form + Instant Confirmation -->
         <div class="lg:col-span-5 min-w-0 reveal-block">
-          <form id="booking-form" class="p-6 sm:p-7 rounded-3xl bg-[#121216] border border-[#D98B2B]/30 space-y-4">
+          <form id="booking-form" class="p-6 sm:p-7 rounded-3xl bg-[#111116] border border-[#D98B2B]/35 space-y-4">
             <h3 class="font-display text-2xl font-semibold text-white">3. Vehicle &amp; Contact Details</h3>
 
             <div>
-              <label for="bk-name" class="block text-xs font-medium text-[#E5E7EB]/80 mb-1.5">Customer Name *</label>
-              <input id="bk-name" type="text" required minlength="2" maxlength="80" placeholder="e.g., Srinivas Rao" class="w-full px-4 py-3 rounded-xl bg-[#0A0A0C] border border-white/15 text-sm text-white placeholder-[#9CA3AF]/60 focus:border-[#D98B2B] focus:outline-none" />
+              <label for="bk-name" class="block text-sm font-medium text-[#E5E7EB]/85 mb-1.5">Customer Name *</label>
+              <input id="bk-name" type="text" required minlength="2" maxlength="80" placeholder="e.g., Srinivas Rao" class="w-full px-4 py-3 rounded-xl bg-[#09090C] border border-white/15 text-sm text-white placeholder-[#9CA3AF]/60 focus:border-[#D98B2B] focus:outline-none" />
             </div>
 
             <div class="grid sm:grid-cols-2 gap-4">
               <div>
-                <label for="bk-phone" class="block text-xs font-medium text-[#E5E7EB]/80 mb-1.5">Mobile / WhatsApp *</label>
-                <input id="bk-phone" type="tel" required minlength="10" maxlength="16" placeholder="+91 98480 XXXXX" class="w-full px-4 py-3 rounded-xl bg-[#0A0A0C] border border-white/15 text-sm text-white placeholder-[#9CA3AF]/60 focus:border-[#D98B2B] focus:outline-none tabular-nums" />
+                <label for="bk-phone" class="block text-sm font-medium text-[#E5E7EB]/85 mb-1.5">Mobile / WhatsApp *</label>
+                <input id="bk-phone" type="tel" required minlength="10" maxlength="16" placeholder="+91 98480 XXXXX" class="w-full px-4 py-3 rounded-xl bg-[#09090C] border border-white/15 text-sm text-white placeholder-[#9CA3AF]/60 focus:border-[#D98B2B] focus:outline-none tabular-nums" />
               </div>
               <div>
-                <label for="bk-reg" class="block text-xs font-medium text-[#E5E7EB]/80 mb-1.5">Vehicle Reg. Number *</label>
-                <input id="bk-reg" type="text" required minlength="4" maxlength="20" placeholder="TS 04 EX 4590" class="w-full px-4 py-3 rounded-xl bg-[#0A0A0C] border border-white/15 text-sm text-white uppercase placeholder-[#9CA3AF]/60 focus:border-[#D98B2B] focus:outline-none" />
+                <label for="bk-reg" class="block text-sm font-medium text-[#E5E7EB]/85 mb-1.5">Vehicle Reg. Number *</label>
+                <input id="bk-reg" type="text" required minlength="4" maxlength="20" placeholder="TS 04 EX 4590" class="w-full px-4 py-3 rounded-xl bg-[#09090C] border border-white/15 text-sm text-white uppercase placeholder-[#9CA3AF]/60 focus:border-[#D98B2B] focus:outline-none" />
               </div>
             </div>
 
             <div>
-              <label for="bk-model" class="block text-xs font-medium text-[#E5E7EB]/80 mb-1.5">Car Make &amp; Model</label>
-              <input id="bk-model" type="text" maxlength="60" placeholder="e.g., Hyundai Creta SX / Maruti Swift" class="w-full px-4 py-3 rounded-xl bg-[#0A0A0C] border border-white/15 text-sm text-white placeholder-[#9CA3AF]/60 focus:border-[#D98B2B] focus:outline-none" />
+              <label for="bk-model" class="block text-sm font-medium text-[#E5E7EB]/85 mb-1.5">Car Make &amp; Model</label>
+              <input id="bk-model" type="text" maxlength="60" placeholder="e.g., Hyundai Creta SX / Maruti Swift" class="w-full px-4 py-3 rounded-xl bg-[#09090C] border border-white/15 text-sm text-white placeholder-[#9CA3AF]/60 focus:border-[#D98B2B] focus:outline-none" />
             </div>
 
             <div>
               <div class="flex items-center justify-between mb-1.5">
-                <label for="bk-gps" class="block text-xs font-medium text-[#E5E7EB]/80">Pickup / Drop Location (Optional)</label>
+                <label for="bk-gps" class="block text-sm font-medium text-[#E5E7EB]/85">Pickup / Drop Location (Optional)</label>
                 <button id="bk-gps-btn" type="button" class="inline-flex items-center gap-1 text-xs font-semibold text-[#F0B254] hover:underline">
                   <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
                   <span>Pin My GPS Location</span>
                 </button>
               </div>
-              <input id="bk-gps" type="text" maxlength="200" placeholder="Tap Pin GPS or enter Khammam locality" class="w-full px-4 py-3 rounded-xl bg-[#0A0A0C] border border-white/15 text-sm text-white placeholder-[#9CA3AF]/60 focus:border-[#D98B2B] focus:outline-none" />
+              <input id="bk-gps" type="text" maxlength="200" placeholder="Tap Pin GPS or enter Khammam locality" class="w-full px-4 py-3 rounded-xl bg-[#09090C] border border-white/15 text-sm text-white placeholder-[#9CA3AF]/60 focus:border-[#D98B2B] focus:outline-none" />
             </div>
 
-            <button type="submit" class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-[#D98B2B] to-[#F0B254] text-[#0A0A0C] font-bold text-sm hover:brightness-110 transition-all shadow-lg shadow-[#D98B2B]/20">
+            <button type="submit" class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-[#D98B2B] to-[#F0B254] text-[#09090C] font-bold text-sm hover:brightness-110 transition-[filter] shadow-lg shadow-[#D98B2B]/20">
               Confirm Studio Bay Slot
             </button>
           </form>
 
-          <!-- Instant Booking Confirmation Card -->
-          <div id="booking-confirmation-card" class="hidden mt-5 p-6 rounded-3xl bg-[#121216] border border-emerald-500/40 space-y-4"></div>
+          <div id="booking-confirmation-card" class="hidden mt-5 p-6 rounded-3xl bg-[#111116] border border-emerald-500/40 space-y-4"></div>
         </div>
       </div>
     </div>
   </section>
 
   <!-- 5. Genuine Spare Parts & Accessories Boutique -->
-  <section id="spares" class="py-20 sm:py-28 bg-[#121216] border-t border-white/10">
+  <section id="spares" class="py-20 sm:py-28 bg-[#111116] border-t border-white/10">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 reveal-block">
         <div>
@@ -286,20 +274,17 @@
 
         <div class="w-full lg:w-80 relative">
           <svg class="w-4 h-4 text-[#9CA3AF] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <input id="parts-search-input" type="search" placeholder="Search parts, SKU, car model..." class="w-full pl-10 pr-4 py-3 rounded-xl bg-[#0A0A0C] border border-white/15 text-sm text-white placeholder-[#9CA3AF]/60 focus:border-[#D98B2B] focus:outline-none" />
+          <input id="parts-search-input" type="search" placeholder="Search parts, SKU, car model..." class="w-full pl-10 pr-4 py-3 rounded-xl bg-[#09090C] border border-white/15 text-sm text-white placeholder-[#9CA3AF]/60 focus:border-[#D98B2B] focus:outline-none" />
         </div>
       </div>
 
-      <!-- 8 Category Pills -->
       <div id="parts-category-pills" class="mt-7 flex flex-wrap gap-2"></div>
-
-      <!-- Parts Grid -->
       <div id="parts-grid" class="mt-8 grid sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
     </div>
   </section>
 
   <!-- 6. Live 4-Stage Wash & Order Tracker -->
-  <section id="tracker" class="py-20 sm:py-28 bg-[#0A0A0C] border-t border-white/10">
+  <section id="tracker" class="py-20 sm:py-28 bg-[#09090C] border-t border-white/10">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="text-center reveal-block">
         <h2 class="font-display text-4xl sm:text-5xl font-semibold text-white">
@@ -311,8 +296,8 @@
       </div>
 
       <form id="tracker-form" class="mt-8 flex flex-col sm:flex-row gap-3 max-w-xl mx-auto reveal-block">
-        <input id="tracker-query" type="text" placeholder="Enter Booking Code (PCG-1042) or 10-digit Phone" class="flex-1 px-4 py-3.5 rounded-xl bg-[#121216] border border-white/15 text-sm text-white placeholder-[#9CA3AF]/60 focus:border-[#D98B2B] focus:outline-none" />
-        <button type="submit" class="px-6 py-3.5 rounded-xl bg-gradient-to-r from-[#D98B2B] to-[#F0B254] text-[#0A0A0C] font-bold text-sm hover:brightness-110 transition-all">
+        <input id="tracker-query" type="text" placeholder="Enter Booking Code (PCG-1042) or 10-digit Phone" class="flex-1 px-4 py-3.5 rounded-xl bg-[#111116] border border-white/15 text-sm text-white placeholder-[#9CA3AF]/60 focus:border-[#D98B2B] focus:outline-none" />
+        <button type="submit" class="px-6 py-3.5 rounded-xl bg-gradient-to-r from-[#D98B2B] to-[#F0B254] text-[#09090C] font-bold text-sm hover:brightness-110 transition-[filter]">
           Track Live Status
         </button>
       </form>
@@ -321,99 +306,189 @@
     </div>
   </section>
 
-  <!-- 7. Reputation, Lounge Hospitality & Khammam Location -->
-  <section id="location" class="py-20 sm:py-28 bg-[#121216] border-t border-white/10">
+  <!-- 7. Reviews & Single-Tap Google Review System -->
+  <section id="reviews" class="py-20 sm:py-28 bg-[#111116] border-t border-white/10">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="grid lg:grid-cols-12 gap-10 reveal-block">
-        <div class="lg:col-span-6 space-y-6">
-          <h2 class="font-display text-4xl sm:text-5xl font-semibold text-white">
-            Visit Pushpa Car Gallery in Khammam
-          </h2>
-          <p class="text-base text-[#9CA3AF] leading-relaxed">
-            11-10-694/7, Bypass Road, Beside TVS Vajra Showroom, Near New Bus Stand, Raparthi Nagar, Khammam, Telangana 507002
-          </p>
-
-          <div class="grid sm:grid-cols-2 gap-4 text-sm">
-            <div class="p-4 rounded-2xl bg-[#0A0A0C] border border-white/10">
-              <p class="text-xs text-[#F0B254] font-semibold uppercase tracking-wider">Operating Hours</p>
-              <p class="mt-2 text-white">Mon-Fri &amp; Sun: 9:00 AM - 10:00 PM</p>
-              <p class="mt-1 text-[#9CA3AF]">Saturday: 10:00 AM - 10:00 PM</p>
+      <div class="grid lg:grid-cols-12 gap-10 items-start reveal-block">
+        <!-- Left: Live Published Reviews Wall -->
+        <div class="lg:col-span-7 space-y-5">
+          <div class="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h2 class="font-display text-4xl sm:text-5xl font-semibold text-white">
+                Customer Experiences &amp; Reviews
+              </h2>
+              <p class="mt-2 text-base text-[#9CA3AF]">
+                Live reviews synced from our Khammam studio counter and verified car owners.
+              </p>
             </div>
-            <div class="p-4 rounded-2xl bg-[#0A0A0C] border border-white/10">
-              <p class="text-xs text-[#F0B254] font-semibold uppercase tracking-wider">Payments &amp; Lounge</p>
-              <p class="mt-2 text-white">Cash, UPI, Cards &amp; NFC Mobile</p>
-              <p class="mt-1 text-[#9CA3AF]">Complimentary Tea, Coffee &amp; Juice</p>
+            <div class="text-right">
+              <p class="font-display text-3xl font-semibold text-[#F0B254] tabular-nums">4.7 / 5</p>
+              <p class="text-xs text-[#9CA3AF]">Justdial &amp; Google Reviews</p>
             </div>
           </div>
 
-          <div class="flex flex-wrap gap-3 pt-2">
-            <a href="tel:+919848088319" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white text-[#0A0A0C] font-semibold text-sm hover:bg-[#E5E7EB] transition-colors">
-              Call +91 98480 88319
-            </a>
-            <a id="footer-whatsapp-link" href="https://wa.me/919848088319" target="_blank" rel="noopener" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#0F7648] text-white font-semibold text-sm hover:bg-[#0B5D38] transition-colors">
-              WhatsApp Studio
-            </a>
-            <a href="https://maps.google.com/maps?cid=5094792611686717263" target="_blank" rel="noopener" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl border border-white/15 text-white font-semibold text-sm hover:border-[#D98B2B]/60 transition-colors">
-              Directions &amp; Google Review
-            </a>
+          <div id="customer-reviews-feed" class="grid sm:grid-cols-2 gap-4"></div>
+
+          <div id="reviews-show-more-wrap" class="hidden pt-2">
+            <button id="reviews-show-more-btn" type="button" class="px-5 py-2.5 rounded-xl border border-white/15 text-sm font-semibold text-white hover:border-[#D98B2B] transition-colors">
+              Load More Studio Reviews
+            </button>
           </div>
         </div>
 
-        <div class="lg:col-span-6 space-y-4">
-          <div class="p-6 rounded-3xl bg-[#0A0A0C] border border-white/10">
-            <div class="flex items-center justify-between">
-              <span class="font-display text-2xl font-semibold text-white">Verified Customer Reviews</span>
-              <span class="text-sm font-semibold text-[#F0B254]">4.7★ Justdial | 4.3★ Google</span>
+        <!-- Right: 1-Tap Google Review Composer -->
+        <div class="lg:col-span-5">
+          <div class="p-6 sm:p-7 rounded-3xl bg-[#09090C] border border-[#D98B2B]/40 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-display text-3xl font-semibold text-white">Share Your Experience</h3>
+              <span class="text-sm font-semibold text-[#F0B254]">5★ Google</span>
             </div>
-            <div class="mt-5 space-y-4 text-sm">
-              <blockquote class="p-4 rounded-2xl bg-[#121216] border border-white/10">
-                <p class="text-[#E5E7EB]">"Genuine Maruti spares with proper warranty and transparent pricing. They completed the foam wash and 7D mat fitment right on schedule."</p>
-                <footer class="mt-2 text-xs text-[#9CA3AF]">Rajeshwar K, Khammam</footer>
-              </blockquote>
-              <blockquote class="p-4 rounded-2xl bg-[#121216] border border-white/10">
-                <p class="text-[#E5E7EB]">"Best detailing studio near Bypass Road. Vijay personally checks the polish finish, and the waiting lounge hospitality is super thoughtful."</p>
-                <footer class="mt-2 text-xs text-[#9CA3AF]">Sandeep Reddy, Raparthi Nagar</footer>
-              </blockquote>
+            <p class="text-sm text-[#9CA3AF]">
+              Pick a service or generate an instant comment draft, then tap once to copy and jump straight to Pushpa Car Gallery on Google Reviews.
+            </p>
+
+            <div class="grid sm:grid-cols-2 gap-3">
+              <div>
+                <label for="rev-cust-cat" class="block text-xs font-medium text-[#E5E7EB]/85 mb-1">Service / Product</label>
+                <select id="rev-cust-cat" class="w-full px-3 py-2.5 rounded-xl bg-[#111116] border border-white/15 text-sm text-white focus:border-[#D98B2B] focus:outline-none">
+                  <option value="All">Any Studio Service</option>
+                  <option value="Foam Wash">Foam Wash</option>
+                  <option value="9H Ceramic">9H Ceramic Coating</option>
+                  <option value="TPU PPF">Self-Healing TPU PPF</option>
+                  <option value="Interior Spa">Interior Spa</option>
+                  <option value="Seat Covers & Mats">Seat Covers &amp; 7D Mats</option>
+                  <option value="LED & Stereos">LED &amp; Android Stereos</option>
+                  <option value="Genuine Spares">Genuine Spares</option>
+                </select>
+              </div>
+              <div>
+                <label for="rev-cust-vehicle" class="block text-xs font-medium text-[#E5E7EB]/85 mb-1">Your Car (Optional)</label>
+                <input id="rev-cust-vehicle" type="text" placeholder="e.g., Hyundai Creta" class="w-full px-3 py-2.5 rounded-xl bg-[#111116] border border-white/15 text-sm text-white placeholder-[#9CA3AF]/60 focus:border-[#D98B2B] focus:outline-none" />
+              </div>
             </div>
+
+            <div class="grid sm:grid-cols-2 gap-3">
+              <div>
+                <label for="rev-cust-name" class="block text-xs font-medium text-[#E5E7EB]/85 mb-1">Your Name</label>
+                <input id="rev-cust-name" type="text" placeholder="e.g., Kiran Kumar" class="w-full px-3 py-2.5 rounded-xl bg-[#111116] border border-white/15 text-sm text-white placeholder-[#9CA3AF]/60 focus:border-[#D98B2B] focus:outline-none" />
+              </div>
+              <div>
+                <span class="block text-xs font-medium text-[#E5E7EB]/85 mb-1">Star Rating</span>
+                <div id="rev-star-picker" class="flex items-center gap-1.5 pt-1" role="radiogroup" aria-label="Star Rating">
+                  <button type="button" data-star="1" class="rev-star-btn text-xl text-[#F0B254]">★</button>
+                  <button type="button" data-star="2" class="rev-star-btn text-xl text-[#F0B254]">★</button>
+                  <button type="button" data-star="3" class="rev-star-btn text-xl text-[#F0B254]">★</button>
+                  <button type="button" data-star="4" class="rev-star-btn text-xl text-[#F0B254]">★</button>
+                  <button type="button" data-star="5" class="rev-star-btn text-xl text-[#F0B254]">★</button>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label for="rev-cust-text" class="text-xs font-medium text-[#E5E7EB]/85">Review Comment</label>
+                <button id="rev-suggest-btn" type="button" class="text-xs font-semibold text-[#F0B254] hover:underline">
+                  Generate New Comment Draft
+                </button>
+              </div>
+              <textarea id="rev-cust-text" rows="4" placeholder="Tap 'Generate New Comment Draft' or type your review..." class="w-full px-3.5 py-3 rounded-xl bg-[#111116] border border-white/15 text-sm text-white placeholder-[#9CA3AF]/60 focus:border-[#D98B2B] focus:outline-none"></textarea>
+            </div>
+
+            <button id="rev-one-tap-google-btn" type="button" class="w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-[#D98B2B] to-[#F0B254] text-[#09090C] font-bold text-sm hover:brightness-110 transition-[filter] shadow-lg shadow-[#D98B2B]/20 flex items-center justify-center gap-2">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+              <span>1-Tap Copy &amp; Post on Google Reviews</span>
+            </button>
+
+            <button id="rev-save-wall-btn" type="button" class="w-full py-2.5 px-4 rounded-xl border border-white/15 text-xs font-semibold text-[#E5E7EB] hover:border-[#D98B2B] transition-colors">
+              Save Feedback to Studio Wall Only
+            </button>
           </div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Footer & Developer Ribbon -->
-  <footer class="bg-[#0A0A0C] border-t border-white/10 py-8 pb-24 lg:pb-8">
+  <!-- 8. Visit Khammam Location & Contact -->
+  <section id="location" class="py-20 sm:py-24 bg-[#09090C] border-t border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid lg:grid-cols-12 gap-10 items-center reveal-block">
+        <div class="lg:col-span-7 space-y-5">
+          <h2 class="font-display text-4xl sm:text-5xl font-semibold text-white">
+            Visit Pushpa Car Gallery in Khammam
+          </h2>
+          <p id="location-address-text" class="text-base text-[#9CA3AF] leading-relaxed max-w-[65ch]">
+            11-10-694/7, Bypass Road, Beside TVS Vajra Showroom, Near New Bus Stand, Raparthi Nagar, Khammam, Telangana 507002
+          </p>
+          <div class="flex flex-wrap gap-3 pt-2">
+            <a id="location-call-link" href="tel:+919848088319" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white text-[#09090C] font-semibold text-sm hover:bg-[#E5E7EB] transition-colors">
+              Call +91 98480 88319
+            </a>
+            <a id="footer-whatsapp-link" href="https://wa.me/919848088319" target="_blank" rel="noopener" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#047857] text-white font-semibold text-sm hover:bg-[#065f46] transition-colors">
+              WhatsApp Studio
+            </a>
+            <a id="location-google-link" href="https://maps.google.com/maps?cid=5094792611686717263" target="_blank" rel="noopener" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl border border-white/15 text-white font-semibold text-sm hover:border-[#D98B2B]/60 transition-colors">
+              Open Google Maps &amp; Reviews
+            </a>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 grid sm:grid-cols-2 gap-4 text-sm">
+          <div class="p-5 rounded-2xl bg-[#111116] border border-white/10">
+            <p class="text-xs font-semibold text-[#F0B254]">Operating Hours</p>
+            <p class="mt-2 text-white">Mon-Fri &amp; Sun: 9:00 AM - 10:00 PM</p>
+            <p class="mt-1 text-[#9CA3AF]">Saturday: 10:00 AM - 10:00 PM</p>
+          </div>
+          <div class="p-5 rounded-2xl bg-[#111116] border border-white/10">
+            <p class="text-xs font-semibold text-[#F0B254]">Payments &amp; Lounge</p>
+            <p class="mt-2 text-white">Cash, UPI, Cards &amp; NFC</p>
+            <p class="mt-1 text-[#9CA3AF]">Complimentary Tea, Coffee &amp; Juice</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer & Admin Portal Access -->
+  <footer class="bg-[#09090C] border-t border-white/10 py-8 pb-24 lg:pb-8">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
       <div class="flex items-center gap-3">
-        <img src="pushpacarlogo.jpg" alt="Pushpa Car Gallery" class="w-9 h-9 rounded-lg object-cover border border-white/15" />
+        <img id="footer-logo-img" src="pushpacarlogo.jpg" alt="Pushpa Car Gallery" class="w-9 h-9 rounded-lg object-cover border border-white/15" />
         <div class="text-xs text-[#9CA3AF]">
           <p class="text-white font-semibold">Pushpa Car Gallery (Proprietor: Vijay)</p>
           <p>Bypass Road, Raparthi Nagar, Khammam, Telangana 507002</p>
         </div>
       </div>
 
-      <a href="https://catb12345612-ai.github.io/Syed-Zeeshaan-Ali-High-Fledged-Engineering-And-Digital-Tech-Solutions-Site/" target="_blank" rel="noopener" class="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-[#121216] border border-white/10 hover:border-[#D98B2B]/50 transition-colors">
-        <img src="dev-logo.png.png" alt="Syed Zeeshaan Ali's Smart Scan" class="w-7 h-7 rounded-md object-cover" />
-        <span class="text-xs text-[#E5E7EB]">Engineered by <strong class="text-[#F0B254]">Syed Zeeshaan Ali's Smart Scan</strong></span>
-      </a>
+      <div class="flex flex-wrap items-center gap-3">
+        <a href="admin.html" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#111116] border border-[#D98B2B]/40 text-xs font-semibold text-[#F0B254] hover:bg-[#D98B2B] hover:text-[#09090C] transition-colors">
+          Open Admin &amp; Owner Console
+        </a>
+        <a href="https://catb12345612-ai.github.io/Syed-Zeeshaan-Ali-High-Fledged-Engineering-And-Digital-Tech-Solutions-Site/" target="_blank" rel="noopener" class="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-[#111116] border border-white/10 hover:border-[#D98B2B]/50 transition-colors">
+          <img src="dev-logo.png.png" alt="Syed Zeeshaan Ali's Smart Scan" class="w-7 h-7 rounded-md object-cover" />
+          <span class="text-xs text-[#E5E7EB]">Engineered by <strong class="text-[#F0B254]">Syed Zeeshaan Ali's Smart Scan</strong></span>
+        </a>
+      </div>
     </div>
   </footer>
 
-  <!-- Floating Mobile Quick-Book & Cart Dock -->
-  <div class="lg:hidden fixed bottom-3 inset-x-3 z-40 obsidian-glass rounded-2xl p-2.5 flex items-center justify-between gap-2 shadow-2xl">
-    <a href="#booking" class="flex-1 text-center py-2.5 px-3 rounded-xl bg-gradient-to-r from-[#D98B2B] to-[#F0B254] text-[#0A0A0C] text-xs font-bold">
-      Book Bay Slot
+  <!-- Floating Mobile Quick-Book, Cart & Admin Dock -->
+  <div class="lg:hidden fixed bottom-3 inset-x-3 z-40 obsidian-glass rounded-2xl p-2 flex items-center justify-between gap-2 shadow-2xl">
+    <a href="#booking" class="flex-1 text-center py-2.5 px-2.5 rounded-xl bg-gradient-to-r from-[#D98B2B] to-[#F0B254] text-[#09090C] text-xs font-bold">
+      Book Slot
     </a>
-    <button id="mobile-cart-btn" type="button" class="flex-1 py-2.5 px-3 rounded-xl bg-white/10 text-white text-xs font-semibold flex items-center justify-center gap-1.5">
-      <span>Parts Cart</span>
-      <span id="mobile-cart-badge" class="tabular-nums px-1.5 py-0.5 rounded-full bg-[#D98B2B] text-[#0A0A0C] font-bold">0</span>
+    <button id="mobile-cart-btn" type="button" class="flex-1 py-2.5 px-2.5 rounded-xl bg-white/10 text-white text-xs font-semibold flex items-center justify-center gap-1.5">
+      <span>Cart</span>
+      <span id="mobile-cart-badge" class="tabular-nums px-1.5 py-0.5 rounded-full bg-[#D98B2B] text-[#09090C] font-bold">0</span>
     </button>
+    <a href="admin.html" class="py-2.5 px-3 rounded-xl border border-[#D98B2B]/50 text-[#F0B254] text-xs font-semibold">
+      Admin
+    </a>
   </div>
 
   <!-- Slide-Over Luxury Shopping Cart Drawer -->
   <aside id="cart-drawer" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-label="Spare Parts Shopping Cart">
     <div id="cart-backdrop" class="absolute inset-0 bg-black/75 backdrop-blur-sm"></div>
-    <div class="absolute right-0 top-0 bottom-0 w-full max-w-md bg-[#121216] border-l border-white/15 flex flex-col">
+    <div class="absolute right-0 top-0 bottom-0 w-full max-w-md bg-[#111116] border-l border-white/15 flex flex-col">
       <div class="p-5 border-b border-white/10 flex items-center justify-between">
         <div>
           <h3 class="font-display text-2xl font-semibold text-white">Your Parts Bag</h3>
@@ -426,24 +501,24 @@
 
       <div id="cart-items-list" class="flex-1 overflow-y-auto p-5 space-y-3 atelier-scroll"></div>
 
-      <form id="cart-checkout-form" class="p-5 border-t border-white/10 bg-[#0A0A0C] space-y-3 overflow-y-auto max-h-[55vh] atelier-scroll">
+      <form id="cart-checkout-form" class="p-5 border-t border-white/10 bg-[#09090C] space-y-3 overflow-y-auto max-h-[55vh] atelier-scroll">
         <div class="flex items-center justify-between text-sm">
           <span class="text-[#9CA3AF]">Order Total</span>
           <span id="cart-total-amount" class="font-display text-2xl font-semibold text-[#F0B254] tabular-nums">₹0</span>
         </div>
 
         <label class="flex items-center gap-2.5 text-xs text-[#E5E7EB] cursor-pointer select-none">
-          <input id="cart-install-toggle" type="checkbox" checked class="rounded border-white/25 bg-[#121216] text-[#D98B2B] focus:ring-[#D98B2B]" />
+          <input id="cart-install-toggle" type="checkbox" checked class="rounded border-white/25 bg-[#111116] text-[#D98B2B] focus:ring-[#D98B2B]" />
           <span>Install professionally at Pushpa Car Gallery shop bay</span>
         </label>
 
         <div class="grid grid-cols-2 gap-2.5">
-          <input id="cart-cust-name" type="text" required minlength="2" placeholder="Your Name *" class="px-3 py-2.5 rounded-xl bg-[#121216] border border-white/15 text-xs text-white placeholder-[#9CA3AF]/60 focus:border-[#D98B2B] focus:outline-none" />
-          <input id="cart-cust-phone" type="tel" required minlength="10" placeholder="Mobile Number *" class="px-3 py-2.5 rounded-xl bg-[#121216] border border-white/15 text-xs text-white placeholder-[#9CA3AF]/60 focus:border-[#D98B2B] focus:outline-none tabular-nums" />
+          <input id="cart-cust-name" type="text" required minlength="2" placeholder="Your Name *" class="px-3 py-2.5 rounded-xl bg-[#111116] border border-white/15 text-xs text-white placeholder-[#9CA3AF]/60 focus:border-[#D98B2B] focus:outline-none" />
+          <input id="cart-cust-phone" type="tel" required minlength="10" placeholder="Mobile Number *" class="px-3 py-2.5 rounded-xl bg-[#111116] border border-white/15 text-xs text-white placeholder-[#9CA3AF]/60 focus:border-[#D98B2B] focus:outline-none tabular-nums" />
         </div>
 
         <div class="flex gap-2">
-          <input id="cart-cust-gps" type="text" placeholder="Delivery / Pickup GPS or Landmark" class="flex-1 px-3 py-2.5 rounded-xl bg-[#121216] border border-white/15 text-xs text-white placeholder-[#9CA3AF]/60 focus:border-[#D98B2B] focus:outline-none" />
+          <input id="cart-cust-gps" type="text" placeholder="Delivery / Pickup GPS or Landmark" class="flex-1 px-3 py-2.5 rounded-xl bg-[#111116] border border-white/15 text-xs text-white placeholder-[#9CA3AF]/60 focus:border-[#D98B2B] focus:outline-none" />
           <button id="cart-gps-btn" type="button" class="px-3 py-2.5 rounded-xl border border-white/15 text-xs font-semibold text-[#F0B254] hover:border-[#D98B2B]">Pin GPS</button>
         </div>
 
@@ -452,16 +527,16 @@
           <button type="button" class="cart-pay-opt py-2 px-3 rounded-xl border text-xs font-semibold transition-colors border-white/15 text-[#E5E7EB]" data-pay="UPI QR">UPI QR Now</button>
         </div>
 
-        <div id="cart-upi-box" class="hidden p-3 rounded-2xl bg-white text-[#1C1611] flex items-center gap-3">
+        <div id="cart-upi-box" class="hidden p-3 rounded-2xl bg-white text-slate-900 flex items-center gap-3">
           <div id="cart-upi-qr" class="shrink-0"></div>
           <div class="text-xs">
             <p class="font-bold">Scan UPI QR</p>
-            <p class="text-[#655B51]">ID: 9848088319@ybl</p>
-            <p id="cart-upi-amount-label" class="mt-1 font-bold text-[#0F7648] tabular-nums"></p>
+            <p class="text-slate-600">ID: 9848088319@ybl</p>
+            <p id="cart-upi-amount-label" class="mt-1 font-bold text-emerald-700 tabular-nums"></p>
           </div>
         </div>
 
-        <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-[#D98B2B] to-[#F0B254] text-[#0A0A0C] font-bold text-sm hover:brightness-110 transition-all">
+        <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-[#D98B2B] to-[#F0B254] text-[#09090C] font-bold text-sm hover:brightness-110 transition-[filter]">
           Place Order &amp; Send WhatsApp
         </button>
       </form>
