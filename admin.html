@@ -11,6 +11,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body class="owner-console selection:bg-amber-200 selection:text-slate-900">
@@ -37,12 +38,13 @@
       </form>
 
       <div class="mt-5 pt-4 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500">
-        <span>Default PIN: <strong class="text-slate-900 tabular-nums">8319</strong></span>
+        <span>Authorized Studio Personnel Only</span>
         <a href="index.html" class="font-semibold text-amber-700 hover:underline">Back to Customer Storefront</a>
       </div>
     </div>
   </div>
 
+  <div id="admin-shell" class="hidden">
   <!-- Top Command Header -->
   <header class="sticky top-0 z-40 bg-slate-900 text-white border-b border-slate-800">
     <div class="px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
@@ -79,28 +81,34 @@
         <button type="button" class="admin-tab w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors" data-tab="pos">
           <span>Counter POS</span>
         </button>
+        <button type="button" class="admin-tab w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors" data-tab="bays">
+          <span>Live Service Bays</span>
+          <span id="active-bays-badge" class="px-2 py-0.5 rounded-full bg-emerald-500 text-slate-950 text-[10px] font-bold tabular-nums">0</span>
+        </button>
         <button type="button" class="admin-tab w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors" data-tab="bookings">
           <span>Bookings &amp; Orders</span>
           <span id="pending-badge" class="px-2 py-0.5 rounded-full bg-amber-500 text-slate-950 text-[10px] font-bold tabular-nums">0</span>
         </button>
         <button type="button" class="admin-tab w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors" data-tab="catalog">
-          <span>Catalog, Rates &amp; Images</span>
+          <span>Catalog, Offers &amp; Media</span>
+        </button>
+        <button type="button" class="admin-tab w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors" data-tab="stock">
+          <span>Stock &amp; Suppliers</span>
+          <span id="low-stock-badge" class="hidden px-2 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-bold tabular-nums">0</span>
         </button>
         <button type="button" class="admin-tab w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors" data-tab="reviews">
           <span>Reviews &amp; Google Funnel</span>
           <span id="reviews-count-badge" class="px-2 py-0.5 rounded-full bg-slate-800 text-amber-400 text-[10px] font-bold tabular-nums">0</span>
-        </button>
-        <button type="button" class="admin-tab w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors" data-tab="audit">
-          <span>Audit Trail Inspector</span>
-        </button>
-        <button type="button" class="admin-tab w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors" data-tab="stock">
-          <span>Stock &amp; Suppliers</span>
         </button>
         <button type="button" class="admin-tab w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors" data-tab="analytics">
           <span>Revenue Analytics</span>
         </button>
         <button type="button" class="admin-tab w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors" data-tab="bills">
           <span>Bills &amp; Backups</span>
+          <span id="khata-badge" class="hidden px-2 py-0.5 rounded-full bg-amber-500 text-slate-950 text-[10px] font-bold tabular-nums">0</span>
+        </button>
+        <button type="button" class="admin-tab w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors" data-tab="audit">
+          <span>Audit Log</span>
         </button>
         <button type="button" class="admin-tab w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors" data-tab="settings">
           <span>Shop Settings</span>
@@ -123,7 +131,7 @@
           <div class="lg:col-span-7 min-w-0 pos-surface rounded-2xl p-3 sm:p-4 flex flex-col lg:h-full lg:overflow-hidden">
             <div class="flex flex-wrap items-center gap-2 pb-3 border-b border-slate-200">
               <div class="w-full sm:flex-1 sm:min-w-[180px]">
-                <input id="pos-search" type="search" placeholder="Search services, spare parts, SKU..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:border-amber-600 focus:outline-none" />
+                <input id="pos-search" type="search" placeholder="Search or scan barcode / SKU (Enter to add)..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:border-amber-600 focus:outline-none" />
               </div>
 
               <div class="inline-flex flex-wrap p-1 rounded-xl bg-slate-100 border border-slate-200">
@@ -148,6 +156,14 @@
           </div>
 
           <div class="lg:col-span-5 min-w-0 pos-surface rounded-2xl p-3 sm:p-4 flex flex-col lg:h-full lg:overflow-hidden">
+            <div class="flex flex-wrap items-center gap-2 pb-2.5 mb-2.5 border-b border-slate-200 text-xs">
+              <select id="pos-import-job-select" aria-label="Import Wash Job" class="flex-1 min-w-[160px] px-2.5 py-1.5 rounded-lg border border-slate-300 bg-slate-50 text-xs">
+                <option value="">Import Active/Done Wash Job...</option>
+              </select>
+              <button id="pos-import-job-btn" type="button" class="px-3 py-1.5 rounded-lg bg-amber-600 text-white font-bold hover:bg-amber-700 whitespace-nowrap">
+                Import Job
+              </button>
+            </div>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pb-3 border-b border-slate-200">
               <input id="pos-cust-name" type="text" placeholder="Customer Name" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs focus:border-amber-600 focus:outline-none" />
               <input id="pos-cust-phone" type="tel" placeholder="Phone (+91...)" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs tabular-nums focus:border-amber-600 focus:outline-none" />
@@ -172,10 +188,17 @@
                 </div>
               </div>
 
-              <div class="grid grid-cols-3 gap-1.5" role="radiogroup" aria-label="POS Payment Mode">
-                <button type="button" class="pos-pay-btn py-1.5 rounded-xl border text-xs font-semibold" data-pay="Cash">Cash</button>
-                <button type="button" class="pos-pay-btn py-1.5 rounded-xl border text-xs font-semibold" data-pay="UPI">UPI QR</button>
-                <button type="button" class="pos-pay-btn py-1.5 rounded-xl border text-xs font-semibold" data-pay="Split">Split</button>
+              <div id="pos-gst-breakdown" class="hidden text-[11px] text-slate-600 flex items-center justify-between px-2 py-1 rounded-lg bg-slate-50 border border-slate-200 tabular-nums">
+                <span id="pos-cgst-label">CGST (9%): ₹0.00</span>
+                <span id="pos-sgst-label">SGST (9%): ₹0.00</span>
+              </div>
+
+              <div class="grid grid-cols-5 gap-1" role="radiogroup" aria-label="POS Payment Mode">
+                <button type="button" class="pos-pay-btn py-1.5 rounded-xl border text-[11px] font-semibold" data-pay="Cash">Cash</button>
+                <button type="button" class="pos-pay-btn py-1.5 rounded-xl border text-[11px] font-semibold" data-pay="UPI">UPI</button>
+                <button type="button" class="pos-pay-btn py-1.5 rounded-xl border text-[11px] font-semibold" data-pay="Card">Card</button>
+                <button type="button" class="pos-pay-btn py-1.5 rounded-xl border text-[11px] font-semibold" data-pay="Split">Split</button>
+                <button type="button" class="pos-pay-btn py-1.5 rounded-xl border text-[11px] font-semibold" data-pay="Pending/Khata">Khata</button>
               </div>
 
               <div id="pos-cash-row" class="flex flex-wrap items-center gap-2 text-xs">
@@ -200,7 +223,7 @@
 
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="inline-flex p-0.5 rounded-lg bg-slate-100 border border-slate-200 text-xs">
-                  <button type="button" class="pos-fmt-btn px-2 py-1 rounded-md font-semibold" data-fmt="55mm">55mm</button>
+                  <button type="button" class="pos-fmt-btn px-2 py-1 rounded-md font-semibold" data-fmt="58mm">58mm</button>
                   <button type="button" class="pos-fmt-btn px-2 py-1 rounded-md font-semibold" data-fmt="80mm">80mm</button>
                   <button type="button" class="pos-fmt-btn px-2 py-1 rounded-md font-semibold" data-fmt="a4">A4</button>
                   <button type="button" class="pos-fmt-btn px-2 py-1 rounded-md font-semibold" data-fmt="warranty">Warranty</button>
@@ -215,6 +238,28 @@
             </div>
           </div>
         </div>
+      </section>
+
+      <!-- 1B. LIVE SERVICE BAYS / ACTIVE WASH JOBS -->
+      <section id="tab-bays" class="admin-panel hidden p-4 sm:p-6 max-w-7xl mx-auto space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="font-display text-3xl font-bold text-slate-900">Live Service Bays &amp; Car Wash Tracker</h2>
+            <p class="text-sm text-slate-600">Log incoming vehicles, progress 6-stage wash status in 1 tap, track countdown timers, notify on WhatsApp, and import straight to POS.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <div id="bays-filter-pills" class="inline-flex flex-wrap p-1 rounded-xl bg-slate-200/70 border border-slate-300 text-xs">
+              <button type="button" class="bay-filter-btn px-3 py-1.5 rounded-lg font-semibold" data-bay-filter="active">Active Bays</button>
+              <button type="button" class="bay-filter-btn px-3 py-1.5 rounded-lg font-semibold" data-bay-filter="all">All Jobs</button>
+              <button type="button" class="bay-filter-btn px-3 py-1.5 rounded-lg font-semibold" data-bay-filter="Ready for Pickup">Ready</button>
+              <button type="button" class="bay-filter-btn px-3 py-1.5 rounded-lg font-semibold" data-bay-filter="Delivered">Delivered</button>
+            </div>
+            <button id="add-wash-job-btn" type="button" class="px-4 py-2 rounded-xl bg-emerald-700 text-white text-xs font-bold hover:bg-emerald-800 shadow">+ Log Car In Bay</button>
+          </div>
+        </div>
+
+        <div id="bays-kpi-strip" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+        <div id="admin-wash-jobs-grid" class="grid md:grid-cols-2 gap-4"></div>
       </section>
 
       <!-- 2. BOOKINGS, SLOT LOCKS & ORDERS -->
@@ -249,14 +294,28 @@
       <section id="tab-catalog" class="admin-panel hidden p-4 sm:p-6 max-w-7xl mx-auto space-y-6">
         <div class="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h2 class="font-display text-3xl font-bold text-slate-900">Catalog, Live Rates &amp; Image Studio</h2>
-            <p class="text-sm text-slate-600">Edit any rate, upload any size photo (auto-compressed), or change storefront visuals. Syncs immediately to Customer Site and Audit Trail.</p>
+            <h2 class="font-display text-3xl font-bold text-slate-900">Catalog, Offers &amp; Image Studio</h2>
+            <p class="text-sm text-slate-600">Manage spare parts, services, inline prices/offers, and promo campaigns. Syncs live to Customer Storefront.</p>
           </div>
           <div class="flex flex-wrap gap-2">
+            <button id="export-inv-xlsx-btn" type="button" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold hover:bg-slate-50">Export Stock .xlsx</button>
+            <button id="export-inv-csv-btn" type="button" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold hover:bg-slate-50">Export Stock CSV</button>
             <button id="seed-catalog-btn" type="button" class="px-4 py-2 rounded-xl border border-amber-600 bg-amber-50 text-xs font-bold text-amber-900 hover:bg-amber-100">Reset / Seed Default Catalog</button>
+            <button id="add-offer-btn" type="button" class="px-4 py-2 rounded-xl bg-amber-600 text-white text-xs font-bold hover:bg-amber-700">+ New Offer / Promo</button>
             <button id="add-service-btn" type="button" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold">+ Add Wash / Coating</button>
             <button id="add-part-btn" type="button" class="px-4 py-2 rounded-xl bg-emerald-700 text-white text-xs font-semibold">+ Add Spare Part</button>
           </div>
+        </div>
+
+        <!-- Offers & Promo Manager -->
+        <div class="pos-surface rounded-2xl p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-display text-2xl font-bold text-slate-900">Offers &amp; Promo Sync Manager</h3>
+              <p class="text-xs text-slate-500">Create percentage discounts, flat ₹ off, or combo deals with active date ranges synced live to the Customer Storefront.</p>
+            </div>
+          </div>
+          <div id="offers-manager-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
         </div>
 
         <!-- Storefront Hero, Logo & Craft Images Manager -->
@@ -481,7 +540,8 @@
               <button type="button" class="ana-period-btn px-3 py-1.5 rounded-lg text-xs font-semibold" data-period="30d">30 Days</button>
               <button type="button" class="ana-period-btn px-3 py-1.5 rounded-lg text-xs font-semibold" data-period="all">All Time</button>
             </div>
-            <button id="ana-export-csv-btn" type="button" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold hover:bg-slate-50">Export Excel CSV</button>
+            <button id="ana-export-xlsx-btn" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-700 text-white text-xs font-bold hover:bg-emerald-800">Export Excel (.xlsx)</button>
+            <button id="ana-export-csv-btn" type="button" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold hover:bg-slate-50">Export CSV</button>
           </div>
         </div>
 
@@ -515,17 +575,20 @@
       <section id="tab-bills" class="admin-panel hidden p-4 sm:p-6 max-w-7xl mx-auto space-y-6">
         <div class="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h2 class="font-display text-3xl font-bold text-slate-900">Invoice History &amp; Backup Clearance</h2>
-            <p class="text-sm text-slate-600">Reprint thermal/A4 receipts, dispatch WhatsApp bills, export CSV/JSON, or execute PIN-authorized clearance.</p>
+            <h2 class="font-display text-3xl font-bold text-slate-900">Invoice History, Khata &amp; Safe Clearance</h2>
+            <p class="text-sm text-slate-600">Reprint thermal/A4 receipts, dispatch WhatsApp bills, export .xlsx/CSV/JSON, or execute PIN-verified Daily/Monthly clearance (preserves unpaid Khata).</p>
           </div>
           <div class="flex flex-wrap gap-2">
             <input id="bills-search" type="search" placeholder="Search bill no, customer, vehicle..." class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-xs" />
-            <button id="export-csv-btn" type="button" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold">Export Excel CSV</button>
+            <button id="export-xlsx-btn" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-700 text-white text-xs font-bold hover:bg-emerald-800">Export Bills .xlsx</button>
+            <button id="export-csv-btn" type="button" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold">Export CSV</button>
             <button id="export-json-btn" type="button" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold">Backup JSON</button>
-            <button id="clear-bills-btn" type="button" class="px-3.5 py-2 rounded-xl bg-red-700 text-white text-xs font-bold hover:bg-red-800">Backup &amp; Clear Bills</button>
+            <button id="clear-daily-bills-btn" type="button" class="px-3.5 py-2 rounded-xl bg-amber-700 text-white text-xs font-bold hover:bg-amber-800">Daily Clearance</button>
+            <button id="clear-bills-btn" type="button" class="px-3.5 py-2 rounded-xl bg-red-700 text-white text-xs font-bold hover:bg-red-800">Monthly Clearance</button>
           </div>
         </div>
 
+        <div id="khata-summary-banner" class="hidden pos-surface rounded-2xl p-4 bg-amber-50 border-amber-300 space-y-2"></div>
         <div id="bills-history-list" class="pos-surface rounded-2xl p-4 overflow-x-auto"></div>
       </section>
 
@@ -576,6 +639,7 @@
       </section>
     </main>
   </div>
+  </div><!-- /#admin-shell -->
 
   <!-- Live Receipt Preview Modal -->
   <div id="receipt-preview-modal" class="fixed inset-0 z-[80] hidden flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm" role="dialog" aria-modal="true">

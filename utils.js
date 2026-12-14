@@ -1,4 +1,4 @@
-// Pushpa Car Gallery - Shared Security, Formatting, Storage, Modal & Payment Utilities
+// Pushpa Car Gallery - Shared Security, Formatting, Storage, Modal, Image & Review Utilities
 
 export const SHOP_INFO = Object.freeze({
   name: 'Pushpa Car Gallery',
@@ -9,6 +9,7 @@ export const SHOP_INFO = Object.freeze({
   phoneDigits: '919848088319',
   upiId: '9848088319@ybl',
   mapsUrl: 'https://maps.google.com/maps?cid=5094792611686717263',
+  googleReviewUrl: 'https://maps.google.com/maps?cid=5094792611686717263',
   hoursWeekday: 'Mon-Fri & Sun: 9:00 AM - 10:00 PM',
   hoursSaturday: 'Saturday: 10:00 AM - 10:00 PM',
   devUrl: 'https://catb12345612-ai.github.io/Syed-Zeeshaan-Ali-High-Fledged-Engineering-And-Digital-Tech-Solutions-Site/',
@@ -22,6 +23,11 @@ export const VEHICLE_TYPES = ['Hatchback', 'Sedan', 'SUV', 'Luxury'];
 
 export const PART_CATEGORIES = [
   'All',
+  'Spare Parts',
+  'Accessories',
+  'Car Wash',
+  'Detailing',
+  'Oils/Fluids',
   'Seat Covers',
   '7D/9D Mats',
   'LED & Lighting',
@@ -32,7 +38,52 @@ export const PART_CATEGORIES = [
   'Exterior Styling'
 ];
 
-export const WASH_STAGES = ['Booked', 'In Bay', 'Polishing & QC', 'Ready'];
+export const ADMIN_ITEM_CATEGORIES = [
+  'Spare Parts',
+  'Accessories',
+  'Car Wash',
+  'Detailing',
+  'Oils/Fluids',
+  'Seat Covers',
+  '7D/9D Mats',
+  'LED & Lighting',
+  'Android Stereos',
+  'Dash Cams',
+  'Filters & Brakes',
+  'Car Care & Perfumes',
+  'Exterior Styling'
+];
+
+export const STUDIO_PRESET_IMAGES = [
+  { label: 'Ceramic Coating Bay', url: 'assets/service-ceramic.jpg' },
+  { label: 'TPU PPF Studio', url: 'assets/service-ppf.jpg' },
+  { label: 'Luxury Seat Covers & Mats', url: 'assets/part-interior.jpg' },
+  { label: 'LED & Lighting Kit', url: 'assets/part-led.jpg' },
+  { label: 'Android Stereo & Dash Cam', url: 'assets/part-stereo.jpg' },
+  { label: 'OEM Spares & Filters', url: 'assets/part-spares.jpg' },
+  { label: 'Pushpa Studio Crest', url: 'pushpacarlogo.jpg' }
+];
+
+export const WASH_STAGES = [
+  'Queued',
+  'Foam Wash / Service In Progress',
+  'Drying & Detailing',
+  'Quality Check',
+  'Ready for Pickup',
+  'Delivered'
+];
+
+export const LEGACY_STAGE_MAP = {
+  Booked: 'Queued',
+  'In Bay': 'Foam Wash / Service In Progress',
+  'Polishing & QC': 'Drying & Detailing',
+  Ready: 'Ready for Pickup'
+};
+
+export function normalizeWashStage(stage) {
+  if (WASH_STAGES.includes(stage)) return stage;
+  return LEGACY_STAGE_MAP[stage] || 'Queued';
+}
 
 export const TIME_SLOTS = [
   { key: '09:00', label: '9:00 AM', hour: 9 },
@@ -80,11 +131,12 @@ export function sanitizeUrl(url, fallback = 'pushpacarlogo.jpg') {
   if (
     trimmed.startsWith('assets/') ||
     trimmed.startsWith('./') ||
+    trimmed.startsWith('/') ||
     trimmed === 'pushpacarlogo.jpg' ||
     trimmed === 'dev-logo.png.png' ||
     trimmed === 'Man_washing_sports_car_a06be916_1080p.mp4' ||
     /^https?:\/\//i.test(trimmed) ||
-    /^data:image\/(png|jpeg|jpg|webp|gif);base64,[a-z0-9+/=]+$/i.test(trimmed)
+    /^data:image\/(png|jpeg|jpg|webp|gif|svg\+xml);base64,[a-z0-9+/=\s]+$/i.test(trimmed)
   ) {
     return trimmed;
   }
@@ -131,6 +183,108 @@ export function safeDiv(numerator, denominator, fallback = 0) {
   if (den === 0) return fallback;
   const result = num / den;
   return Number.isFinite(result) ? result : fallback;
+}
+
+export function computeDiscountedPrice(basePrice, discountType = 'none', discountValue = 0) {
+  const base = Math.max(0, safeNum(basePrice, 0));
+  const val = Math.max(0, safeNum(discountValue, 0));
+  if (base <= 0 || val <= 0 || discountType === 'none') {
+    return { originalPrice: base, finalPrice: base, savings: 0, discountPct: 0 };
+  }
+  let savings = 0;
+  if (discountType === 'pct') {
+    savings = Math.round((base * Math.min(100, val)) / 100);
+  } else if (discountType === 'flat') {
+    savings = Math.min(base, Math.round(val));
+  }
+  const finalPrice = Math.max(0, base - savings);
+  const discountPct = Math.round(safeDiv(savings * 100, base, 0));
+  return { originalPrice: base, finalPrice, savings, discountPct };
+}
+
+export function computeMarginPct(sellingPrice, costPrice) {
+  const sell = Math.max(0, safeNum(sellingPrice, 0));
+  const cost = Math.max(0, safeNum(costPrice, 0));
+  if (sell <= 0) return 0;
+  return Math.round(safeDiv((sell - cost) * 100, sell, 0) * 10) / 10;
+}
+
+export function isOfferActiveToday(offer, dateKey = getTodayDateKey()) {
+  if (!offer || offer.active === false) return false;
+  const start = String(offer.startDate || '').trim();
+  const end = String(offer.endDate || '').trim();
+  if (start && dateKey < start) return false;
+  if (end && dateKey > end) return false;
+  return true;
+}
+
+export function computeEffectiveOfferPrice(basePrice, item, itemKind = 'part', offersMap = {}) {
+  const base = Math.max(0, safeNum(basePrice, 0));
+  const itemDisc = computeDiscountedPrice(base, item?.discountType || 'none', item?.discountValue || 0);
+  let best = {
+    originalPrice: base,
+    finalPrice: itemDisc.finalPrice,
+    savings: itemDisc.savings,
+    discountPct: itemDisc.discountPct,
+    badgeText:
+      itemDisc.savings > 0
+        ? item?.discountType === 'pct'
+          ? `${Math.min(100, Math.round(safeNum(item.discountValue, 0)))}% OFF`
+          : `SAVE ${formatINR(itemDisc.savings)}`
+        : '',
+    offerTitle: ''
+  };
+
+  const today = getTodayDateKey();
+  const activeOffers = Object.values(offersMap || {}).filter((o) => isOfferActiveToday(o, today));
+  for (const offer of activeOffers) {
+    const scope = offer.scope || 'all';
+    const targetVal = String(offer.targetValue || '').trim();
+    let matches = false;
+    if (scope === 'all') matches = true;
+    else if (scope === 'category' && targetVal && String(item?.category || '').toLowerCase() === targetVal.toLowerCase()) matches = true;
+    else if (scope === 'item' && targetVal && item?.id === targetVal) matches = true;
+    else if (scope === 'kind' && targetVal === itemKind) matches = true;
+
+    if (!matches) continue;
+    let candidateFinal = base;
+    if (offer.offerType === 'pct') {
+      candidateFinal = computeDiscountedPrice(base, 'pct', offer.value).finalPrice;
+    } else if (offer.offerType === 'flat') {
+      candidateFinal = computeDiscountedPrice(base, 'flat', offer.value).finalPrice;
+    } else if (offer.offerType === 'combo' && safeNum(offer.comboPrice, 0) > 0 && scope === 'item') {
+      candidateFinal = Math.min(base, Math.round(safeNum(offer.comboPrice, base)));
+    }
+    if (candidateFinal < best.finalPrice) {
+      const savings = Math.max(0, base - candidateFinal);
+      const pct = Math.round(safeDiv(savings * 100, base, 0));
+      best = {
+        originalPrice: base,
+        finalPrice: candidateFinal,
+        savings,
+        discountPct: pct,
+        badgeText:
+          offer.offerType === 'pct'
+            ? `${Math.min(100, Math.round(safeNum(offer.value, 0)))}% OFF`
+            : offer.offerType === 'combo'
+              ? `COMBO ${formatINR(candidateFinal)}`
+              : `SAVE ${formatINR(savings)}`,
+        offerTitle: offer.title || ''
+      };
+    }
+  }
+  return best;
+}
+
+export function formatDurationMMSS(ms) {
+  const totalSec = Math.max(0, Math.floor(safeNum(ms, 0) / 1000));
+  const hrs = Math.floor(totalSec / 3600);
+  const mins = Math.floor((totalSec % 3600) / 60);
+  const secs = totalSec % 60;
+  if (hrs > 0) {
+    return `${hrs}h ${String(mins).padStart(2, '0')}m ${String(secs).padStart(2, '0')}s`;
+  }
+  return `${String(mins).padStart(2, '0')}m ${String(secs).padStart(2, '0')}s`;
 }
 
 export function formatINR(amount) {
@@ -248,6 +402,68 @@ export function generateCode(prefix = 'PCG') {
   return `${prefix}-${stamp}${rand}`;
 }
 
+/** Compress any browser image File to a crisp JPEG/WebP Data URL (handles >10MB phone photos). */
+export function compressImageFile(file, maxDim = 960, quality = 0.82) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Could not read file'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('Unsupported image format'));
+      img.onload = () => {
+        let { width, height } = img;
+        if (width > maxDim || height > maxDim) {
+          if (width >= height) {
+            height = Math.round((height * maxDim) / width);
+            width = maxDim;
+          } else {
+            width = Math.round((width * maxDim) / height);
+            height = maxDim;
+          }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, width);
+        canvas.height = Math.max(1, height);
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          resolve(reader.result);
+          return;
+        }
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        const out = canvas.toDataURL('image/jpeg', quality);
+        resolve(out);
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+/** Smart uploader: compresses photo cleanly and persists on Node /api/upload if available, else returns compressed Data URL. */
+export async function uploadImageSmart(file, actor = 'Admin') {
+  const compressedDataUrl = await compressImageFile(file, 1080, 0.84);
+  try {
+    const res = await fetch('/api/upload', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        filename: file.name || 'studio-photo.jpg',
+        dataUrl: compressedDataUrl,
+        actor
+      })
+    });
+    if (res.ok) {
+      const json = await res.json();
+      if (json && json.ok && json.url) {
+        return { url: json.url, storedOnServer: true };
+      }
+    }
+  } catch {
+    // Static mode fallback uses compressed Data URL directly
+  }
+  return { url: compressedDataUrl, storedOnServer: false };
+}
+
 /** Render a crisp QR code synchronously into a container element using QRCode.js if loaded, with SVG fallback. */
 export function renderQrCode(container, text, size = 160, darkColor = '#1C1611') {
   if (!container) return;
@@ -277,18 +493,194 @@ export function renderQrCode(container, text, size = 160, darkColor = '#1C1611')
   container.appendChild(box);
 }
 
-/** Bounded security & financial audit trail (capped at 100 entries). */
-export function logAuditEvent(action, detail = '') {
+/** Local audit cache helper (paired with backend sync in firebase-config.js). */
+export function logAuditEvent(action, detail = '', meta = {}) {
   const key = 'pcg_audit_trail_v1';
   const list = safeStorage.get(key, []);
   const next = Array.isArray(list) ? list : [];
-  next.unshift({
+  const entry = {
     id: generateCode('AUD'),
     action: String(action || 'EVENT'),
+    category: String(meta.category || 'SYSTEM'),
     detail: String(detail || ''),
+    actor: String(meta.actor || 'Admin'),
+    before: meta.before ?? null,
+    after: meta.after ?? null,
     timestamp: Date.now()
-  });
+  };
+  next.unshift(entry);
   safeStorage.set(key, next.slice(0, 100));
+  return entry;
+}
+
+/** Client-side unlimited review comment generator (used when backend API is unavailable or for instant previews). */
+const LOCAL_NAMES = [
+  'Srinivas Rao', 'Karthik Reddy', 'Mahesh Babu K', 'Ananya Sharma', 'Venkatesh G',
+  'Ravi Teja M', 'Deepika Nair', 'Harish Kumar', 'Nagarjuna V', 'Srikanth P',
+  'Lakshmi Narayana', 'Sai Kiran', 'Praveen Chowdary', 'Divya Sree', 'Ramesh Babu'
+];
+const LOCAL_LOCALITIES = [
+  'Bypass Road, Khammam', 'Raparthi Nagar', 'Wyra Road, Khammam', 'Mamatha Hospital Road',
+  'Srinagar Colony, Khammam', 'Near New Bus Stand', 'VDOs Colony, Khammam', 'Kaviraj Nagar'
+];
+const LOCAL_VEHICLES = [
+  'Hyundai Creta SX', 'Maruti Swift ZXi', 'Maruti Baleno Alpha', 'Tata Nexon XZ+',
+  'Mahindra Scorpio-N', 'Toyota Innova Crysta', 'Kia Seltos HTX', 'Maruti Brezza ZXi+'
+];
+const LOCAL_INTROS = {
+  'Foam Wash': [
+    'Visited Pushpa Car Gallery for a snow foam wash on my {vehicle}',
+    'Took my {vehicle} to the Bypass Road bay for a signature foam wash',
+    'Regularly bring my {vehicle} here for deep snow foam wash and interior vacuum'
+  ],
+  '9H Ceramic': [
+    'Got the 9H Nano Ceramic coating done on my {vehicle} at Pushpa Car Gallery',
+    'Booked the 9H Ceramic shield package for my {vehicle} in Khammam',
+    'Completed 2-stage paint correction and 9H ceramic coating on my {vehicle}'
+  ],
+  'TPU PPF': [
+    'Installed self-healing TPU PPF on my {vehicle} at Pushpa Car Gallery',
+    'Protected my {vehicle} front bumper and bonnet with 8-mil TPU PPF here',
+    'Cleanest dust-controlled TPU PPF bay in Khammam for my {vehicle}'
+  ],
+  'Interior Spa': [
+    'Booked luxury cabin deep spa and AC steam sanitization for my {vehicle}',
+    'Got full leather conditioning and interior steam clean on my {vehicle}',
+    'My {vehicle} cabin feels factory-fresh after Pushpa Car Gallery interior spa'
+  ],
+  'Seat Covers & Mats': [
+    'Upgraded my {vehicle} with quilted Nappa seat covers and 7D diamond mats here',
+    'Got custom-fit 7D floor mats and tailored seat covers fitted for my {vehicle}'
+  ],
+  'LED & Stereos': [
+    'Installed 150W dual-copper LED headlights and a QLED Android stereo in my {vehicle}',
+    'Got a 9-inch CarPlay stereo and dual dash cam wired cleanly in my {vehicle}'
+  ],
+  'Genuine Spares': [
+    'Picked up Maruti Suzuki genuine filter kits and Bosch brake pads for my {vehicle}',
+    'Trusted studio in Khammam for authentic OEM spares and wiper blades for my {vehicle}'
+  ]
+};
+const LOCAL_MIDDLES = {
+  Balanced: [
+    'and the finish exceeded expectations.',
+    'with zero rush and crystal-clear pricing from start to finish.',
+    'and everything was delivered right on the promised slot time.'
+  ],
+  Detailed: [
+    '— rotary polish removed every swirl mark, edges were wrapped neatly, and gloss is mirror-like.',
+    '— OEM couplers stayed untouched, alignment was double-checked, and warranty card was handed over.'
+  ],
+  'Short & Crisp': [
+    '— super neat work and fast delivery.',
+    '— genuine parts and honest rates.'
+  ],
+  Hospitality: [
+    '— Vijay personally inspected the finish before handover, and lounge hospitality was wonderful.',
+    '— courteous crew, live tracker updates, and complimentary coffee while waiting.'
+  ]
+};
+const LOCAL_CLOSERS = [
+  'Easily the best detailing and spare parts studio in Khammam.',
+  'Highly recommend Pushpa Car Gallery on Bypass Road.',
+  '5 stars for genuine quality and transparent billing!',
+  'Will definitely come back for periodic care.'
+];
+
+export function generateReviewCommentsLocal({
+  count = 5,
+  category = 'All',
+  vehicle = '',
+  tone = 'Balanced',
+  customerName = '',
+  locality = '',
+  rating = 5,
+  existingTexts = []
+} = {}) {
+  const safeCount = Math.min(100, Math.max(1, Number(count) || 5));
+  const cats = Object.keys(LOCAL_INTROS);
+  const tones = Object.keys(LOCAL_MIDDLES);
+  const seen = new Set((existingTexts || []).map((t) => String(t).trim().toLowerCase()));
+  const out = [];
+
+  for (let i = 0; i < safeCount; i++) {
+    let pickedCat = category !== 'All' && LOCAL_INTROS[category] ? category : cats[Math.floor(Math.random() * cats.length)];
+    let pickedTone = tone !== 'Mixed' && LOCAL_MIDDLES[tone] ? tone : tones[Math.floor(Math.random() * tones.length)];
+    let pickedVehicle = vehicle.trim() || LOCAL_VEHICLES[Math.floor(Math.random() * LOCAL_VEHICLES.length)];
+    let text = '';
+
+    for (let attempt = 0; attempt < 10; attempt++) {
+      const intros = LOCAL_INTROS[pickedCat];
+      const mids = LOCAL_MIDDLES[pickedTone];
+      const intro = intros[Math.floor(Math.random() * intros.length)].replace('{vehicle}', pickedVehicle);
+      const mid = mids[Math.floor(Math.random() * mids.length)];
+      const closer = LOCAL_CLOSERS[Math.floor(Math.random() * LOCAL_CLOSERS.length)];
+      const candidate = `${intro} ${mid} ${closer}`.replace(/\s+/g, ' ').trim();
+      text = candidate;
+      if (!seen.has(candidate.toLowerCase())) {
+        seen.add(candidate.toLowerCase());
+        break;
+      }
+      pickedVehicle = LOCAL_VEHICLES[Math.floor(Math.random() * LOCAL_VEHICLES.length)];
+      if (category === 'All') pickedCat = cats[Math.floor(Math.random() * cats.length)];
+    }
+
+    out.push({
+      id: `rev_${Date.now()}_${Math.random().toString(36).slice(2, 7)}_${i}`,
+      author: customerName.trim() || LOCAL_NAMES[Math.floor(Math.random() * LOCAL_NAMES.length)],
+      locality: locality.trim() || LOCAL_LOCALITIES[Math.floor(Math.random() * LOCAL_LOCALITIES.length)],
+      vehicle: pickedVehicle,
+      category: pickedCat,
+      tone: pickedTone,
+      rating: Math.min(5, Math.max(1, Number(rating) || 5)),
+      text,
+      published: false,
+      source: 'generated',
+      createdAt: Date.now() + i
+    });
+  }
+  return out;
+}
+
+/** Copy text to clipboard reliably and open the Google Review URL in a single user tap. */
+export async function copyAndOpenGoogleReview(commentText, googleUrl = SHOP_INFO.googleReviewUrl) {
+  const cleanText = String(commentText || '').trim();
+  const targetUrl = sanitizeUrl(googleUrl, SHOP_INFO.googleReviewUrl);
+
+  if (cleanText) {
+    let copied = false;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(cleanText);
+        copied = true;
+      }
+    } catch {
+      copied = false;
+    }
+    if (!copied) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = cleanText;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+      } catch {
+        // Best-effort clipboard copy
+      }
+    }
+    showToast('Review copied! Paste directly into Google Reviews.', 'success');
+  } else {
+    showToast('Opening Google Review system...', 'info');
+  }
+
+  const opened = window.open(targetUrl, '_blank', 'noopener,noreferrer');
+  if (!opened) {
+    window.location.href = targetUrl;
+  }
 }
 
 /** Subtle Web Audio API chime for incoming bookings/orders. */
@@ -332,8 +724,8 @@ export function showToast(message, type = 'info') {
   const palette = {
     success: 'background:#0F7648; color:#FFFFFF; border:1px solid rgba(255,255,255,0.2);',
     error: 'background:#B42318; color:#FFFFFF; border:1px solid rgba(255,255,255,0.2);',
-    warning: 'background:#9A7222; color:#FFFFFF; border:1px solid rgba(255,255,255,0.2);',
-    info: 'background:#1C1611; color:#FAF8F4; border:1px solid rgba(201,154,59,0.45);'
+    warning: 'background:#B45309; color:#FFFFFF; border:1px solid rgba(255,255,255,0.2);',
+    info: 'background:#0F172A; color:#F8FAFC; border:1px solid rgba(217,139,43,0.45);'
   };
 
   const toast = document.createElement('div');
@@ -384,14 +776,14 @@ export function openConfirmModal({
     backdrop.setAttribute('aria-modal', 'true');
 
     const card = document.createElement('div');
-    card.className = 'w-full max-w-md rounded-2xl bg-[#FFFCF6] text-[#1C1611] border border-[#1C1611]/15 shadow-2xl p-6';
+    card.className = 'w-full max-w-md rounded-2xl bg-white text-slate-900 border border-slate-200 shadow-2xl p-6';
 
     const titleEl = document.createElement('h3');
-    titleEl.className = 'font-display text-2xl font-semibold tracking-tight text-[#1C1611]';
+    titleEl.className = 'font-display text-2xl font-semibold tracking-tight text-slate-900';
     titleEl.textContent = title;
 
     const msgEl = document.createElement('p');
-    msgEl.className = 'mt-2 text-sm text-[#655B51] leading-relaxed';
+    msgEl.className = 'mt-2 text-sm text-slate-600 leading-relaxed';
     msgEl.textContent = message;
 
     card.appendChild(titleEl);
@@ -403,16 +795,16 @@ export function openConfirmModal({
       const pinWrap = document.createElement('div');
       pinWrap.className = 'mt-4';
       const pinLabel = document.createElement('label');
-      pinLabel.className = 'block text-xs font-semibold uppercase tracking-wider text-[#655B51] mb-1.5';
+      pinLabel.className = 'block text-xs font-semibold text-slate-600 mb-1.5';
       pinLabel.textContent = 'Enter Admin PIN to Authorize';
       pinInput = document.createElement('input');
       pinInput.type = 'password';
       pinInput.inputMode = 'numeric';
       pinInput.maxLength = 12;
       pinInput.placeholder = 'Enter Admin PIN';
-      pinInput.className = 'w-full rounded-xl border border-[#1C1611]/20 bg-white px-3.5 py-2.5 text-sm text-[#1C1611] focus:outline-none focus:border-[#C99A3B]';
+      pinInput.className = 'w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-amber-600';
       pinErr = document.createElement('p');
-      pinErr.className = 'mt-1.5 text-xs text-[#B42318] hidden';
+      pinErr.className = 'mt-1.5 text-xs text-red-700 hidden';
       pinWrap.appendChild(pinLabel);
       pinWrap.appendChild(pinInput);
       pinWrap.appendChild(pinErr);
@@ -424,14 +816,14 @@ export function openConfirmModal({
 
     const cancelBtn = document.createElement('button');
     cancelBtn.type = 'button';
-    cancelBtn.className = 'px-4 py-2 rounded-xl border border-[#1C1611]/20 text-sm font-medium text-[#1C1611] hover:bg-[#F1ECE2] transition-colors';
+    cancelBtn.className = 'px-4 py-2 rounded-xl border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-100 transition-colors';
     cancelBtn.textContent = cancelLabel;
 
     const confirmBtn = document.createElement('button');
     confirmBtn.type = 'button';
     confirmBtn.className = destructive
-      ? 'px-4 py-2 rounded-xl bg-[#B42318] text-white text-sm font-semibold hover:bg-[#911B12] transition-colors'
-      : 'px-4 py-2 rounded-xl bg-[#0F7648] text-white text-sm font-semibold hover:bg-[#0B5D38] transition-colors';
+      ? 'px-4 py-2 rounded-xl bg-red-700 text-white text-sm font-semibold hover:bg-red-800 transition-colors'
+      : 'px-4 py-2 rounded-xl bg-emerald-700 text-white text-sm font-semibold hover:bg-emerald-800 transition-colors';
     confirmBtn.textContent = confirmLabel;
 
     actions.appendChild(cancelBtn);
@@ -466,6 +858,12 @@ export function openConfirmModal({
     });
 
     if (pinInput) {
+      pinInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          confirmBtn.click();
+        }
+      });
       window.setTimeout(() => pinInput.focus(), 40);
     } else {
       window.setTimeout(() => confirmBtn.focus(), 40);

@@ -1,42 +1,40 @@
-/* Pushpa Car Gallery - Shared Design System & Choreography Tokens */
+/* Pushpa Car Gallery - Dual-Interface Design System Tokens */
 :root {
-  /* Customer Obsidian & Amber Atelier Tokens */
-  --pcg-obsidian: #0a0a0c;
-  --pcg-obsidian-elevated: #121216;
-  --pcg-obsidian-surface: #18181e;
+  /* Customer Obsidian & Burnished Copper Atelier Tokens */
+  --pcg-obsidian: #09090c;
+  --pcg-obsidian-elevated: #111116;
+  --pcg-obsidian-surface: #17171d;
   --pcg-amber: #d98b2b;
   --pcg-amber-bright: #f0b254;
-  --pcg-crimson: #b91c1c;
   --pcg-chrome: #e5e7eb;
   --pcg-chrome-muted: #9ca3af;
   --pcg-border-dark: rgba(255, 255, 255, 0.1);
-  --pcg-border-amber: rgba(217, 139, 43, 0.34);
+  --pcg-border-amber: rgba(217, 139, 43, 0.38);
 
-  /* Owner Executive Alabaster & Espresso Tokens */
-  --pos-alabaster: #faf8f4;
-  --pos-parchment: #fffcf6;
-  --pos-stone: #f1ece2;
-  --pos-espresso: #1c1611;
-  --pos-espresso-soft: #2a2119;
-  --pos-gold: #c99a3b;
-  --pos-gold-deep: #9a7222;
-  --pos-emerald: #0f7648;
-  --pos-emerald-hover: #0b5d38;
-  --pos-danger: #b42318;
-  --pos-ink: #1c1611;
-  --pos-ink-muted: #655b51;
-  --pos-border: rgba(28, 22, 17, 0.12);
+  /* Admin Executive Command Slate-Navy & Emerald Tokens */
+  --adm-canvas: #f3f5f8;
+  --adm-surface: #ffffff;
+  --adm-surface-alt: #f8fafc;
+  --adm-navy: #0f172a;
+  --adm-navy-soft: #1e293b;
+  --adm-gold: #b45309;
+  --adm-amber-soft: #fef3c7;
+  --adm-emerald: #047857;
+  --adm-emerald-hover: #065f46;
+  --adm-danger: #b91c1c;
+  --adm-ink: #0f172a;
+  --adm-muted: #475569;
+  --adm-border: #e2e8f0;
 
-  /* Typography */
+  /* Two-Font Typography Pairing */
   --font-display: 'Cormorant Garamond', Georgia, serif;
-  --font-crest: 'Cinzel', 'Cormorant Garamond', Georgia, serif;
-  --font-sans: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
 
   /* Motion */
   --ease-atelier: cubic-bezier(0.22, 1, 0.36, 1);
   --dur-fast: 160ms;
-  --dur-med: 280ms;
-  --dur-slow: 640ms;
+  --dur-med: 260ms;
+  --dur-slow: 600ms;
 }
 
 *,
@@ -66,10 +64,6 @@ body {
   font-family: var(--font-display);
 }
 
-.font-crest {
-  font-family: var(--font-crest);
-}
-
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
@@ -85,24 +79,23 @@ body {
 }
 
 .atelier-scroll::-webkit-scrollbar-thumb {
-  background: rgba(154, 114, 34, 0.32);
+  background: rgba(148, 163, 184, 0.4);
   border-radius: 999px;
 }
 
 .atelier-scroll::-webkit-scrollbar-thumb:hover {
-  background: rgba(154, 114, 34, 0.55);
+  background: rgba(148, 163, 184, 0.7);
 }
 
-/* Customer Portal Base */
+/* ---------------- CUSTOMER PORTAL ---------------- */
 body.customer-portal {
   background-color: var(--pcg-obsidian);
   color: var(--pcg-chrome);
 }
 
-/* Scroll Choreography */
 .reveal-block {
   opacity: 0;
-  transform: translateY(28px);
+  transform: translateY(24px);
   transition: opacity var(--dur-slow) var(--ease-atelier), transform var(--dur-slow) var(--ease-atelier);
 }
 
@@ -111,7 +104,6 @@ body.customer-portal {
   transform: translateY(0);
 }
 
-/* Subtle Shimmer Border */
 .shimmer-ring {
   position: relative;
   border: 1px solid var(--pcg-border-dark);
@@ -120,57 +112,55 @@ body.customer-portal {
 
 .shimmer-ring:hover {
   border-color: var(--pcg-border-amber);
-  box-shadow: 0 22px 48px -20px rgba(217, 139, 43, 0.28);
+  box-shadow: 0 22px 48px -20px rgba(217, 139, 43, 0.25);
 }
 
-/* 3D Tilt Card Surface */
 .tilt-card {
   transform-style: preserve-3d;
   will-change: transform;
   transition: transform 220ms var(--ease-atelier), border-color 220ms var(--ease-atelier), box-shadow 220ms var(--ease-atelier);
 }
 
-/* Glassmorphic Header & Docks */
 .obsidian-glass {
-  background: rgba(10, 10, 12, 0.72);
+  background: rgba(9, 9, 12, 0.68);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.12);
 }
 
 .obsidian-header-scrolled {
-  background: rgba(10, 10, 12, 0.92);
+  background: rgba(9, 9, 12, 0.92);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-/* Owner Console Base */
+/* ---------------- ADMIN COMMAND WORKSPACE ---------------- */
 body.owner-console {
-  background-color: var(--pos-alabaster);
-  color: var(--pos-ink);
+  background-color: var(--adm-canvas);
+  color: var(--adm-ink);
 }
 
 .pos-surface {
-  background-color: var(--pos-parchment);
-  border: 1px solid var(--pos-border);
+  background-color: var(--adm-surface);
+  border: 1px solid var(--adm-border);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
 }
 
-.pos-espresso-surface {
-  background-color: var(--pos-espresso);
-  color: #faf8f4;
-  border: 1px solid rgba(201, 154, 59, 0.28);
+.pos-navy-surface {
+  background-color: var(--adm-navy);
+  color: #f8fafc;
+  border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-/* Zero-Scroll Counter POS on Desktop */
 @media (min-width: 1024px) {
   .pos-viewport-lock {
-    height: calc(100vh - 76px);
+    height: calc(100vh - 64px);
     overflow: hidden;
   }
 }
 
-/* Focus Rings (Accessible & Crisp) */
+/* Focus Rings */
 :focus-visible {
   outline: 2px solid #d98b2b;
   outline-offset: 2px;
@@ -179,13 +169,13 @@ body.owner-console {
 /* Toast Stack */
 .toast-container {
   position: fixed;
-  top: 84px;
+  top: 76px;
   right: 16px;
   z-index: 9999;
   display: flex;
   flex-direction: column;
   gap: 10px;
-  max-width: min(360px, calc(100vw - 32px));
+  max-width: min(380px, calc(100vw - 32px));
   pointer-events: none;
 }
 
@@ -198,7 +188,7 @@ body.owner-console {
   display: flex;
   align-items: center;
   gap: 10px;
-  box-shadow: 0 18px 38px -12px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 18px 38px -12px rgba(0, 0, 0, 0.35);
   animation: toastSlideIn 220ms var(--ease-atelier) forwards;
 }
 
@@ -213,7 +203,7 @@ body.owner-console {
   }
 }
 
-/* Print Engine (Thermal 55mm, 80mm/85mm, A4 Invoice, Warranty Certificate) */
+/* Print Engine */
 @media screen {
   #print-stage {
     display: none;
@@ -235,10 +225,11 @@ body.owner-console {
     color: #000000 !important;
   }
 
-  .print-sheet-55mm {
-    width: 53mm;
+  .print-sheet-55mm,
+  .print-sheet-58mm {
+    width: 54mm;
     margin: 0 auto;
-    font-family: 'Courier New', monospace;
+    font-family: monospace;
     font-size: 10px;
     line-height: 1.3;
     color: #000;
@@ -247,7 +238,7 @@ body.owner-console {
   .print-sheet-80mm {
     width: 78mm;
     margin: 0 auto;
-    font-family: 'Courier New', monospace;
+    font-family: monospace;
     font-size: 11px;
     line-height: 1.35;
     color: #000;
@@ -266,13 +257,12 @@ body.owner-console {
     width: 190mm;
     margin: 0 auto;
     padding: 16mm;
-    border: 2px solid #9a7222;
+    border: 2px solid #b45309;
     font-family: var(--font-sans);
     color: #111;
   }
 }
 
-/* Respect Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

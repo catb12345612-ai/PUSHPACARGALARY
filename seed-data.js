@@ -397,6 +397,131 @@ export const DEFAULT_INVENTORY = {
   }
 };
 
+export const DEFAULT_SITE_MEDIA = {
+  logo: 'pushpacarlogo.jpg',
+  heroPoster: 'assets/service-ceramic.jpg',
+  heroVideo: 'Man_washing_sports_car_a06be916_1080p.mp4',
+  craft1Image: 'assets/service-ceramic.jpg',
+  craft1Title: 'Warm-Lit Coating Bays',
+  craft1Desc: 'Multi-stage rotary correction and IR-cured 9H ceramic and graphene shielding.',
+  craft2Image: 'assets/service-ppf.jpg',
+  craft2Title: 'Lounge Hospitality',
+  craft2Desc: 'Relax with complimentary tea, coffee, or fresh juice while tracking every bay stage live.',
+  googleReviewUrl: SHOP_INFO.googleReviewUrl
+};
+
+export const DEFAULT_REVIEWS = {
+  rev_seed_1: {
+    id: 'rev_seed_1',
+    author: 'Rajeshwar K',
+    locality: 'Khammam',
+    vehicle: 'Hyundai Creta SX',
+    category: 'Foam Wash',
+    rating: 5,
+    text: 'Genuine Maruti and multi-brand spares with proper warranty and transparent pricing. They completed the snow foam wash and 7D mat fitment right on schedule.',
+    published: true,
+    source: 'verified',
+    createdAt: Date.now() - 86400000 * 3
+  },
+  rev_seed_2: {
+    id: 'rev_seed_2',
+    author: 'Sandeep Reddy',
+    locality: 'Raparthi Nagar',
+    vehicle: 'Maruti Swift ZXi',
+    category: '9H Ceramic',
+    rating: 5,
+    text: 'Best detailing studio near Bypass Road. Vijay personally checks the polish finish, and the waiting lounge hospitality is super thoughtful.',
+    published: true,
+    source: 'verified',
+    createdAt: Date.now() - 86400000 * 2
+  },
+  rev_seed_3: {
+    id: 'rev_seed_3',
+    author: 'Prashanth Varma',
+    locality: 'Bypass Road, Khammam',
+    vehicle: 'Toyota Innova Crysta',
+    category: 'TPU PPF',
+    rating: 5,
+    text: 'Got front TPU PPF and a 9-inch QLED Android stereo installed cleanly with zero wire cutting. Very neat bay work and clear billing.',
+    published: true,
+    source: 'verified',
+    createdAt: Date.now() - 86400000
+  }
+};
+
+export const DEFAULT_OFFERS = {
+  off_studio_wash: {
+    id: 'off_studio_wash',
+    title: 'Weekend Foam & Detailing Saver (10% Off)',
+    offerType: 'pct',
+    value: 10,
+    comboPrice: 0,
+    scope: 'category',
+    targetValue: 'Foam Wash',
+    startDate: '',
+    endDate: '',
+    active: true
+  },
+  off_led_flat: {
+    id: 'off_led_flat',
+    title: 'Flat ₹250 Off LED & Lighting Kits',
+    offerType: 'flat',
+    value: 250,
+    comboPrice: 0,
+    scope: 'category',
+    targetValue: 'LED & Lighting',
+    startDate: '',
+    endDate: '',
+    active: true
+  }
+};
+
+export const DEFAULT_WASH_JOBS = (() => {
+  const now = Date.now();
+  return {
+    job_demo_1: {
+      id: 'job_demo_1',
+      jobCode: 'JOB-101',
+      bookingId: 'bkg_demo_1',
+      bookingCode: 'PCG-1042',
+      vehicleNumber: 'TS04EX4590',
+      carModel: 'Hyundai Creta SX',
+      vehicleType: 'SUV',
+      customerName: 'Srinivas Rao',
+      phone: '+91 98482 31045',
+      serviceId: 'srv_foam_wash',
+      serviceName: 'Signature Snow Foam Wash & Vacuum',
+      bay: 'Bay 1',
+      estMins: 45,
+      startedAt: now - 18 * 60000,
+      stageUpdatedAt: now - 8 * 60000,
+      status: 'Foam Wash / Service In Progress',
+      totalEstimate: 699,
+      billed: false
+    },
+    job_demo_2: {
+      id: 'job_demo_2',
+      jobCode: 'JOB-102',
+      bookingId: '',
+      bookingCode: '',
+      vehicleNumber: 'TS04FA8821',
+      carModel: 'Maruti Baleno Alpha',
+      vehicleType: 'Hatchback',
+      customerName: 'Ananya Sharma',
+      phone: '+91 99491 55210',
+      serviceId: 'srv_interior_spa',
+      serviceName: 'Luxury Cabin Deep Spa & Steam Sanitization',
+      bay: 'Detail Bay',
+      estMins: 120,
+      startedAt: now - 40 * 60000,
+      stageUpdatedAt: now - 10 * 60000,
+      status: 'Drying & Detailing',
+      totalEstimate: 1499,
+      billed: false
+    }
+  };
+})();
+
 export async function buildSeedPayload() {
   const pinHash = await sha256Hex(SHOP_INFO.defaultPin);
   const now = Date.now();
@@ -406,7 +531,11 @@ export async function buildSeedPayload() {
   return {
     services: DEFAULT_SERVICES,
     inventory: DEFAULT_INVENTORY,
+    offers: DEFAULT_OFFERS,
+    washJobs: DEFAULT_WASH_JOBS,
     suppliers: DEFAULT_SUPPLIERS,
+    siteMedia: { ...DEFAULT_SITE_MEDIA },
+    reviews: { ...DEFAULT_REVIEWS },
     settings: {
       shopName: SHOP_INFO.name,
       proprietor: SHOP_INFO.proprietor,
@@ -414,7 +543,9 @@ export async function buildSeedPayload() {
       phone: SHOP_INFO.phone,
       upiId: SHOP_INFO.upiId,
       gstin: SHOP_INFO.defaultGstin,
+      googleReviewUrl: SHOP_INFO.googleReviewUrl,
       defaultBayCapacity: SHOP_INFO.defaultBayCapacity,
+      lastBillSeq: 2603,
       openHour: 9,
       saturdayOpenHour: 10,
       closeHour: 22,
@@ -529,8 +660,12 @@ export async function buildSeedPayload() {
         itemName: 'Custom Fit 7D Diamond Luxury Floor Mats',
         type: 'IN',
         qtyDelta: 15,
+        openingStock: 0,
+        closingStock: 15,
         unitCost: 1950,
         supplier: 'Deccan Auto Spares & Accessories',
+        invoiceRef: 'DAS-409',
+        reason: 'Purchase Restock',
         note: 'Opening Stock Invoice #DAS-409',
         timestamp: now - 5 * dayMs
       },
@@ -540,8 +675,12 @@ export async function buildSeedPayload() {
         itemName: 'Custom Fit 7D Diamond Luxury Floor Mats',
         type: 'SALE',
         qtyDelta: -1,
+        openingStock: 15,
+        closingStock: 14,
         unitCost: 1950,
         supplier: '',
+        invoiceRef: 'INV-2601',
+        reason: 'POS Sale',
         note: 'POS Bill INV-2601',
         timestamp: now - 2 * dayMs
       },
@@ -551,8 +690,12 @@ export async function buildSeedPayload() {
         itemName: '150W Dual-Copper Tri-Color LED Headlight Kit (H4/H7)',
         type: 'SALE',
         qtyDelta: -1,
+        openingStock: 13,
+        closingStock: 12,
         unitCost: 2400,
         supplier: '',
+        invoiceRef: 'INV-2603',
+        reason: 'POS Sale',
         note: 'POS Bill INV-2603',
         timestamp: now - 5400000
       }
