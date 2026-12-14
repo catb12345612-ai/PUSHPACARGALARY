@@ -12,7 +12,7 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
-  <link rel="stylesheet" href="styles.css?v=20261215" />
+  <link rel="stylesheet" href="styles.css?v=20261215b" />
 </head>
 <body class="owner-console selection:bg-amber-200 selection:text-slate-900">
   <!-- Admin PIN Gate Overlay -->
@@ -360,6 +360,9 @@
             <p class="text-sm text-slate-600">Generate unlimited unique comments, send 1-tap WhatsApp review invites, print a Lounge QR Standee, or post straight to Google Reviews.</p>
           </div>
           <div class="flex flex-wrap gap-2">
+            <button id="rev-instant-random-admin-btn" type="button" class="px-4 py-2.5 rounded-xl bg-emerald-700 text-white text-xs font-bold hover:bg-emerald-800 inline-flex items-center gap-1.5 shadow-sm">
+              <span>⚡ 1-Tap Random Comment → Google</span>
+            </button>
             <button id="rev-print-standee-btn" type="button" class="px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800">Print Lounge QR Standee</button>
             <button id="rev-open-google-direct-btn" type="button" class="px-4 py-2.5 rounded-xl bg-amber-600 text-white text-xs font-bold hover:bg-amber-700 inline-flex items-center gap-2">
               <span>Open Google Review Page</span>
@@ -701,6 +704,6 @@
   <!-- Print Stage (Shown ONLY in @media print) -->
   <div id="print-stage"></div>
 
-  <script type="module" src="admin.js?v=20261215"></script>
+  <script type="module" src="admin.js?v=20261215b"></script>
 </body>
 </html>

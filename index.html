@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <link rel="stylesheet" href="styles.css?v=20261215" />
+  <link rel="stylesheet" href="styles.css?v=20261215b" />
 </head>
 <body class="customer-portal selection:bg-[#D98B2B]/30 selection:text-white">
   <!-- Scroll Progress Bar -->
@@ -87,9 +87,9 @@
             <span>Book Studio Bay Slot</span>
           </a>
 
-          <a href="#reviews" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl obsidian-glass text-white font-semibold text-sm sm:text-base hover:border-[#D98B2B]/60 transition-colors">
-            <span>1-Tap Google Review</span>
-          </a>
+          <button id="hero-instant-google-btn" type="button" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl obsidian-glass text-white font-semibold text-sm sm:text-base hover:border-[#D98B2B]/60 transition-colors cursor-pointer">
+            <span>⚡ 1-Tap Google Review</span>
+          </button>
         </div>
       </div>
     </div>
@@ -341,8 +341,19 @@
               <span class="text-sm font-semibold text-[#F0B254]">5★ Google</span>
             </div>
             <p class="text-sm text-[#9CA3AF]">
-              Pick a service or generate an instant comment draft, then tap once to copy and jump straight to Pushpa Car Gallery on Google Reviews.
+              Want the fastest option? Tap once below to auto-select &amp; copy a random verified comment and jump straight to Pushpa Car Gallery on Google Reviews.
             </p>
+
+            <button id="rev-instant-random-btn" type="button" class="w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-[#D98B2B] to-[#F0B254] text-[#09090C] font-bold text-sm hover:brightness-110 transition-[filter] shadow-lg shadow-[#D98B2B]/25 flex items-center justify-center gap-2">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              <span>⚡ Instant 1-Tap Random Review → Google</span>
+            </button>
+
+            <div class="flex items-center gap-3 text-[11px] text-[#9CA3AF]">
+              <span class="h-px flex-1 bg-white/10"></span>
+              <span>Or customize your own draft below</span>
+              <span class="h-px flex-1 bg-white/10"></span>
+            </div>
 
             <div class="grid sm:grid-cols-2 gap-3">
               <div>
@@ -561,6 +572,6 @@
     </div>
   </aside>
 
-  <script type="module" src="customer.js?v=20261215"></script>
+  <script type="module" src="customer.js?v=20261215b"></script>
 </body>
 </html>

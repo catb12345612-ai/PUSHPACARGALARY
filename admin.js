@@ -48,6 +48,7 @@ import {
   uploadImageSmart,
   generateReviewCommentsLocal,
   copyAndOpenGoogleReview,
+  instantRandomGoogleReview,
   logAuditEvent,
   playNotificationChime,
   showToast,
@@ -3485,6 +3486,11 @@ function bindEvents() {
     syncUpdate('siteMedia', { googleReviewUrl: clean });
     syncUpdate('settings', { googleReviewUrl: clean });
     showToast('Google Review URL saved!', 'success');
+  });
+
+  document.getElementById('rev-instant-random-admin-btn')?.addEventListener('click', () => {
+    const cat = document.getElementById('rev-gen-cat')?.value || 'All';
+    instantRandomGoogleReview(state.reviews, getGoogleReviewUrl(), { category: cat });
   });
 
   document.getElementById('rev-open-google-direct-btn')?.addEventListener('click', () => {

@@ -24,7 +24,9 @@ import {
   formatDateTime,
   generateCode,
   generateReviewCommentsLocal,
+  copyTextSyncFriendly,
   copyAndOpenGoogleReview,
+  instantRandomGoogleReview,
   showToast
 } from './utils.js';
 
@@ -1373,6 +1375,19 @@ function bindEvents() {
   });
 
   // Reviews & 1-Tap Google Review System
+  document.getElementById('hero-instant-google-btn')?.addEventListener('click', () => {
+    const picked = instantRandomGoogleReview(state.reviews, getGoogleReviewUrl(), { category: 'All' });
+    const textarea = document.getElementById('rev-cust-text');
+    if (textarea && picked?.text) textarea.value = picked.text;
+  });
+
+  document.getElementById('rev-instant-random-btn')?.addEventListener('click', () => {
+    const category = document.getElementById('rev-cust-cat')?.value || 'All';
+    const picked = instantRandomGoogleReview(state.reviews, getGoogleReviewUrl(), { category });
+    const textarea = document.getElementById('rev-cust-text');
+    if (textarea && picked?.text) textarea.value = picked.text;
+  });
+
   document.getElementById('reviews-category-pills')?.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-rev-filter-cat]');
     if (!btn) return;
@@ -1407,16 +1422,15 @@ function bindEvents() {
     generateCustomerDraftComment();
   });
 
-  document.getElementById('rev-copy-only-btn')?.addEventListener('click', async () => {
+  document.getElementById('rev-copy-only-btn')?.addEventListener('click', () => {
     const text = (document.getElementById('rev-cust-text')?.value || '').trim();
     if (!text) {
       showToast('Tap "Generate New Comment Draft" or write a review first.', 'warning');
       return;
     }
-    try {
-      await navigator.clipboard.writeText(text);
+    if (copyTextSyncFriendly(text)) {
       showToast('Review text copied to clipboard!', 'success');
-    } catch {
+    } else {
       showToast('Select the comment text above to copy.', 'info');
     }
   });
@@ -1562,6 +1576,11 @@ function handleTrackQueryParam() {
       renderTrackerResults(track);
       window.setTimeout(() => {
         document.getElementById('tracker')?.scrollIntoView({ behavior: 'smooth' });
+      }, 250);
+    }
+    if (params.get('review') === '1') {
+      window.setTimeout(() => {
+        document.getElementById('reviews')?.scrollIntoView({ behavior: 'smooth' });
       }, 250);
     }
   } catch {

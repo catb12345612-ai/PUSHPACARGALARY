@@ -642,37 +642,83 @@ export function generateReviewCommentsLocal({
   return out;
 }
 
-/** Copy text to clipboard reliably and open the Google Review URL in a single user tap. */
-export async function copyAndOpenGoogleReview(commentText, googleUrl = SHOP_INFO.googleReviewUrl) {
+/** Copy text synchronously where possible so window.open keeps user gesture activation on mobile. */
+export function copyTextSyncFriendly(text) {
+  const cleanText = String(text || '').trim();
+  if (!cleanText) return false;
+  let copied = false;
+  try {
+    if (typeof document !== 'undefined' && document.body) {
+      const ta = document.createElement('textarea');
+      ta.value = cleanText;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-9999px';
+      ta.style.left = '-9999px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      if (ta.setSelectionRange) ta.setSelectionRange(0, cleanText.length);
+      copied = Boolean(document.execCommand && document.execCommand('copy'));
+      ta.remove();
+    }
+  } catch {
+    copied = false;
+  }
+  try {
+    if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(cleanText).catch(() => {});
+      copied = true;
+    }
+  } catch {
+    // Best-effort clipboard copy
+  }
+  return copied;
+}
+
+/** Pick a random non-repeating review from the backend reviews bank, falling back to unlimited local generation. */
+export function pickRandomBackendReview(reviewsMap, { category = 'All' } = {}) {
+  const allValid = Object.values(reviewsMap || {}).filter((r) => r && String(r.text || '').trim().length > 0);
+  const catMatches =
+    category && category !== 'All'
+      ? allValid.filter((r) => String(r.category || '').toLowerCase() === String(category).toLowerCase())
+      : allValid;
+  const pool = catMatches.length > 0 ? catMatches : allValid;
+
+  const storageKey = 'pcg_used_random_reviews_v1';
+  const storedUsed = safeStorage.get(storageKey, []);
+  const usedSet = new Set(Array.isArray(storedUsed) ? storedUsed : []);
+  const lastId = safeStorage.get('pcg_last_random_review_id_v1', '');
+
+  if (pool.length > 0) {
+    let unused = pool.filter((r, idx) => !usedSet.has(String(r.id || `idx_${idx}`)));
+    if (unused.length === 0) {
+      usedSet.clear();
+      unused = pool.length > 1 && lastId ? pool.filter((r) => String(r.id || '') !== lastId) : pool;
+    }
+    const picked = unused[Math.floor(Math.random() * unused.length)] || pool[0];
+    const pickedKey = String(picked.id || picked.text.slice(0, 32));
+    usedSet.add(pickedKey);
+    safeStorage.set(storageKey, Array.from(usedSet).slice(-500));
+    safeStorage.set('pcg_last_random_review_id_v1', pickedKey);
+    return picked;
+  }
+
+  return generateReviewCommentsLocal({
+    count: 1,
+    category: category || 'All',
+    tone: 'Mixed'
+  })[0];
+}
+
+/** Copy text to clipboard without breaking synchronous click gesture and open the Google Review URL in a single tap. */
+export function copyAndOpenGoogleReview(commentText, googleUrl = SHOP_INFO.googleReviewUrl) {
   const cleanText = String(commentText || '').trim();
   const targetUrl = sanitizeUrl(googleUrl, SHOP_INFO.googleReviewUrl);
 
   if (cleanText) {
-    let copied = false;
-    try {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        await navigator.clipboard.writeText(cleanText);
-        copied = true;
-      }
-    } catch {
-      copied = false;
-    }
-    if (!copied) {
-      try {
-        const ta = document.createElement('textarea');
-        ta.value = cleanText;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.focus();
-        ta.select();
-        document.execCommand('copy');
-        ta.remove();
-      } catch {
-        // Best-effort clipboard copy
-      }
-    }
-    showToast('Review copied! Paste directly into Google Reviews.', 'success');
+    copyTextSyncFriendly(cleanText);
+    showToast('Random review copied! Opening Google Reviews — just paste & post!', 'success');
   } else {
     showToast('Opening Google Review system...', 'info');
   }
@@ -681,6 +727,13 @@ export async function copyAndOpenGoogleReview(commentText, googleUrl = SHOP_INFO
   if (!opened) {
     window.location.href = targetUrl;
   }
+}
+
+/** One-tap fastest Google Review flow: picks a random backend comment, copies it, and opens Google Reviews immediately. */
+export function instantRandomGoogleReview(reviewsMap, googleUrl = SHOP_INFO.googleReviewUrl, options = {}) {
+  const picked = pickRandomBackendReview(reviewsMap, options);
+  copyAndOpenGoogleReview(picked?.text || '', googleUrl);
+  return picked;
 }
 
 /** Subtle Web Audio API chime for incoming bookings/orders. */
