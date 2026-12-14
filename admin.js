@@ -128,6 +128,7 @@ const state = {
   logSearch: '',
   billsSearch: '',
   reviewsSearch: '',
+  reviewsAdmFilter: 'all',
   auditCategory: 'ALL',
   auditSearch: '',
   lockDate: getTodayDateKey(),
@@ -250,6 +251,30 @@ function initPinGate() {
   const input = document.getElementById('pin-gate-input');
   const errEl = document.getElementById('pin-gate-error');
   const btn = document.getElementById('pin-gate-submit');
+  const toggleVis = document.getElementById('pin-gate-toggle-vis');
+  const resetCacheBtn = document.getElementById('pin-gate-reset-cache');
+
+  if (btn) {
+    btn.disabled = false;
+    btn.textContent = 'Unlock Admin Workspace';
+  }
+
+  toggleVis?.addEventListener('click', () => {
+    if (!input) return;
+    const isHidden = input.type === 'password';
+    input.type = isHidden ? 'text' : 'password';
+    toggleVis.textContent = isHidden ? 'Hide PIN' : 'Show PIN';
+  });
+
+  resetCacheBtn?.addEventListener('click', () => {
+    safeStorage.remove('pcg_rtdb_cache_v1');
+    safeStorage.remove('pcg_rtdb_queue_v1');
+    safeStorage.remove(LOCKOUT_STORAGE_KEY);
+    state.failedAttempts = 0;
+    state.lockoutUntil = 0;
+    showToast('Local cache cleared. Reloading fresh config...', 'info');
+    window.setTimeout(() => window.location.reload(), 400);
+  });
 
   if (Date.now() < state.lockoutUntil) {
     startLockoutCountdown(errEl, btn);
@@ -722,7 +747,8 @@ function buildReceiptHtml(bill, format = state.posPrintFormat) {
             <div style="font-size:11px;">
               <p><strong>Scan to Pay via UPI</strong></p>
               <p>${esc(vpa)}</p>
-              <p style="margin-top:6px; color:#555;">${esc(SHOP_INFO.devCreditText)}</p>
+              <p style="margin-top:4px; color:#b45309; font-weight:600;">Loved our craft? Rate us 5★ on Google!</p>
+              <p style="margin-top:4px; color:#555;">${esc(SHOP_INFO.devCreditText)}</p>
             </div>
           </div>
           <div style="width:250px; font-size:12px;">
@@ -1607,11 +1633,56 @@ function renderCatalogTables() {
 }
 
 // ---------------- UNLIMITED REVIEW GENERATOR & GOOGLE FUNNEL ----------------
+function populateReviewCustomerDropdown() {
+  const sel = document.getElementById('rev-req-customer-select');
+  if (!sel) return;
+  const seen = new Map();
+  Object.values(state.washJobs || {}).forEach((j) => {
+    if (j && j.phone) seen.set(j.phone, { name: j.customerName || 'Guest', phone: j.phone, label: `${j.customerName || 'Guest'} (${j.vehicleNumber || j.phone})` });
+  });
+  Object.values(state.bills || {}).forEach((b) => {
+    if (b && !b.voided && b.phone) seen.set(b.phone, { name: b.customerName || 'Guest', phone: b.phone, label: `${b.customerName || 'Guest'} (${b.billNo})` });
+  });
+  const current = sel.value;
+  sel.innerHTML =
+    '<option value="">Pick Recent Customer...</option>' +
+    Array.from(seen.values())
+      .map((c) => `<option value="${esc(c.name)}::${esc(c.phone)}">${esc(c.label)}</option>`)
+      .join('');
+  if (current) sel.value = current;
+}
+
+function buildGoogleStandeeHtml() {
+  const shopName = state.settings.shopName || SHOP_INFO.name;
+  const logoSrc = sanitizeUrl(state.siteMedia?.logo, 'pushpacarlogo.jpg');
+  return `
+    <div class="print-sheet-standee bg-white text-center" style="padding:24px; border:3px solid #b45309; border-radius:16px;">
+      <img src="${esc(logoSrc)}" alt="Logo" style="width:76px; height:76px; margin:0 auto 12px; border-radius:14px; object-fit:cover;" />
+      <h1 style="font-family:var(--font-display); font-size:32px; font-weight:700; margin:0; color:#0f172a;">${esc(shopName)}</h1>
+      <p style="font-size:13px; color:#b45309; font-weight:700; margin:4px 0 18px;">Khammam Luxury Detailing &amp; Genuine Spares</p>
+      <div style="font-size:28px; color:#d97706; letter-spacing:4px; margin-bottom:10px;">★★★★★</div>
+      <h2 style="font-size:20px; font-weight:700; margin:0 0 8px; color:#0f172a;">Loved Your Car Finish?</h2>
+      <p style="font-size:13px; color:#475569; max-width:380px; margin:0 auto 20px;">Scan this QR code with your phone camera to review us on Google Maps in 1 tap!</p>
+      <div data-standee-qr="1" style="display:inline-block; padding:12px; border:2px solid #0f172a; border-radius:14px; background:#fff;"></div>
+      <p style="font-size:12px; color:#475569; margin-top:18px;">${esc(state.settings.address || SHOP_INFO.shortAddress)}</p>
+      <p style="font-size:11px; color:#64748b; margin-top:6px;">${esc(SHOP_INFO.devCreditText)}</p>
+    </div>
+  `;
+}
+
 function renderAdminReviews() {
+  populateReviewCustomerDropdown();
   const urlInp = document.getElementById('adm-google-url');
   if (urlInp && !urlInp.matches(':focus')) {
     urlInp.value = getGoogleReviewUrl();
   }
+
+  document.querySelectorAll('.rev-adm-filter-btn').forEach((btn) => {
+    const active = btn.dataset.revAdmFilter === state.reviewsAdmFilter;
+    btn.className = active
+      ? 'rev-adm-filter-btn px-2.5 py-1 rounded font-semibold bg-slate-900 text-white'
+      : 'rev-adm-filter-btn px-2.5 py-1 rounded font-semibold text-slate-600';
+  });
 
   const all = Object.values(state.reviews || {}).filter(Boolean);
   const badge = document.getElementById('reviews-count-badge');
@@ -1622,6 +1693,8 @@ function renderAdminReviews() {
   const q = state.reviewsSearch.trim().toLowerCase();
   const filtered = all
     .filter((r) => {
+      if (state.reviewsAdmFilter === 'published' && r.published === false) return false;
+      if (state.reviewsAdmFilter === 'draft' && r.published !== false) return false;
       if (!q) return true;
       return `${r.author} ${r.text} ${r.vehicle} ${r.category} ${r.locality}`.toLowerCase().includes(q);
     })
@@ -3418,6 +3491,57 @@ function bindEvents() {
     copyAndOpenGoogleReview('', getGoogleReviewUrl());
   });
 
+  document.getElementById('rev-print-standee-btn')?.addEventListener('click', () => {
+    const html = buildGoogleStandeeHtml();
+    const previewBody = document.getElementById('receipt-preview-body');
+    const printStage = document.getElementById('print-stage');
+    if (previewBody) {
+      previewBody.innerHTML = html;
+      const qr = previewBody.querySelector('[data-standee-qr]');
+      if (qr) renderQrCode(qr, getGoogleReviewUrl(), 180, '#0f172a');
+    }
+    if (printStage) {
+      printStage.innerHTML = html;
+      const qr = printStage.querySelector('[data-standee-qr]');
+      if (qr) renderQrCode(qr, getGoogleReviewUrl(), 180, '#0f172a');
+    }
+    document.getElementById('receipt-preview-modal')?.classList.remove('hidden');
+  });
+
+  document.getElementById('rev-req-customer-select')?.addEventListener('change', (e) => {
+    const val = e.currentTarget.value;
+    if (!val) return;
+    const [name, phone] = val.split('::');
+    const nameEl = document.getElementById('rev-req-name');
+    const phoneEl = document.getElementById('rev-req-phone');
+    if (nameEl) nameEl.value = name || '';
+    if (phoneEl) phoneEl.value = phone || '';
+  });
+
+  document.getElementById('rev-send-wa-invite-btn')?.addEventListener('click', () => {
+    const name = document.getElementById('rev-req-name')?.value.trim() || 'Valued Guest';
+    const phone = document.getElementById('rev-req-phone')?.value.trim() || '';
+    if (!phone) {
+      showToast('Enter customer WhatsApp number to send a review invite.', 'warning');
+      return;
+    }
+    const sample = generateReviewCommentsLocal({ count: 1, customerName: name })[0]?.text || '';
+    const msg = [
+      `Hello ${name}! Thank you for visiting *Pushpa Car Gallery, Khammam*.`,
+      `We would love your 5★ feedback on Google! Tap this link to rate us in 10 seconds:`,
+      getGoogleReviewUrl(),
+      sample ? `\nQuick draft you can copy & paste:\n"${sample}"` : ''
+    ].join('\n');
+    window.open(buildWhatsAppUrl(phone, msg), '_blank', 'noopener,noreferrer');
+  });
+
+  document.querySelectorAll('.rev-adm-filter-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.reviewsAdmFilter = btn.dataset.revAdmFilter || 'all';
+      renderAdminReviews();
+    });
+  });
+
   document.getElementById('gen-rev-btn')?.addEventListener('click', () => generateUnlimitedReviewsBatch());
   document.getElementById('gen-rev-more-btn')?.addEventListener('click', () => generateUnlimitedReviewsBatch(15));
 
@@ -3435,6 +3559,28 @@ function bindEvents() {
     });
     renderAdminReviews();
     showToast('All backend comments published to Customer site.', 'success');
+  });
+
+  document.getElementById('export-reviews-xlsx-btn')?.addEventListener('click', () => {
+    const rows = Object.values(state.reviews || {}).map((r) => ({
+      ID: r.id,
+      Author: r.author || '',
+      Vehicle: r.vehicle || '',
+      Category: r.category || '',
+      Rating: r.rating || 5,
+      Published: r.published !== false ? 'Yes' : 'No',
+      Comment: r.text || ''
+    }));
+    if (typeof window.XLSX === 'object' && window.XLSX?.utils) {
+      const wb = window.XLSX.utils.book_new();
+      const ws = window.XLSX.utils.json_to_sheet(rows.length ? rows : [{ Info: 'No Reviews Yet' }]);
+      window.XLSX.utils.book_append_sheet(wb, ws, 'Google Reviews');
+      window.XLSX.writeFile(wb, `pushpa-reviews-${getTodayDateKey()}.xlsx`);
+      showToast('Reviews exported to Excel (.xlsx).', 'success');
+    } else {
+      downloadTextFile(`pushpa-reviews-${getTodayDateKey()}.csv`, rowsToCsv(rows), 'text/csv;charset=utf-8');
+      showToast('Reviews exported to CSV.', 'success');
+    }
   });
 
   document.getElementById('export-reviews-csv-btn')?.addEventListener('click', () => {

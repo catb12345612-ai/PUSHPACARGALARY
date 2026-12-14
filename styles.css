@@ -253,7 +253,8 @@ body.owner-console {
     color: #111;
   }
 
-  .print-sheet-warranty {
+  .print-sheet-warranty,
+  .print-sheet-standee {
     width: 190mm;
     margin: 0 auto;
     padding: 16mm;

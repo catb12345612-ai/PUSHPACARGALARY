@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=20261215" />
 </head>
 <body class="customer-portal selection:bg-[#D98B2B]/30 selection:text-white">
   <!-- Scroll Progress Bar -->
@@ -318,11 +318,12 @@
               </p>
             </div>
             <div class="text-right">
-              <p class="font-display text-3xl font-semibold text-[#F0B254] tabular-nums">4.7 / 5</p>
-              <p class="text-xs text-[#9CA3AF]">Justdial &amp; Google Reviews</p>
+              <p id="reviews-avg-rating" class="font-display text-3xl font-semibold text-[#F0B254] tabular-nums">4.9 / 5</p>
+              <p id="reviews-count-label" class="text-xs text-[#9CA3AF]">Verified &amp; Google Reviews</p>
             </div>
           </div>
 
+          <div id="reviews-category-pills" class="flex flex-wrap gap-2"></div>
           <div id="customer-reviews-feed" class="grid sm:grid-cols-2 gap-4"></div>
 
           <div id="reviews-show-more-wrap" class="hidden pt-2">
@@ -345,6 +346,22 @@
 
             <div class="grid sm:grid-cols-2 gap-3">
               <div>
+                <label for="rev-cust-tone" class="block text-xs font-medium text-[#E5E7EB]/85 mb-1">Comment Tone</label>
+                <select id="rev-cust-tone" class="w-full px-3 py-2.5 rounded-xl bg-[#111116] border border-white/15 text-sm text-white focus:border-[#D98B2B] focus:outline-none">
+                  <option value="Balanced">Balanced</option>
+                  <option value="Detailed">Detailed Technical</option>
+                  <option value="Short & Crisp">Short &amp; Crisp</option>
+                  <option value="Hospitality">Hospitality &amp; Lounge</option>
+                </select>
+              </div>
+              <div>
+                <label for="rev-cust-vehicle" class="block text-xs font-medium text-[#E5E7EB]/85 mb-1">Your Car (Optional)</label>
+                <input id="rev-cust-vehicle" type="text" placeholder="e.g., Hyundai Creta" class="w-full px-3 py-2.5 rounded-xl bg-[#111116] border border-white/15 text-sm text-white placeholder-[#9CA3AF]/60 focus:border-[#D98B2B] focus:outline-none" />
+              </div>
+            </div>
+
+            <div class="grid sm:grid-cols-2 gap-3">
+              <div>
                 <label for="rev-cust-cat" class="block text-xs font-medium text-[#E5E7EB]/85 mb-1">Service / Product</label>
                 <select id="rev-cust-cat" class="w-full px-3 py-2.5 rounded-xl bg-[#111116] border border-white/15 text-sm text-white focus:border-[#D98B2B] focus:outline-none">
                   <option value="All">Any Studio Service</option>
@@ -358,25 +375,19 @@
                 </select>
               </div>
               <div>
-                <label for="rev-cust-vehicle" class="block text-xs font-medium text-[#E5E7EB]/85 mb-1">Your Car (Optional)</label>
-                <input id="rev-cust-vehicle" type="text" placeholder="e.g., Hyundai Creta" class="w-full px-3 py-2.5 rounded-xl bg-[#111116] border border-white/15 text-sm text-white placeholder-[#9CA3AF]/60 focus:border-[#D98B2B] focus:outline-none" />
-              </div>
-            </div>
-
-            <div class="grid sm:grid-cols-2 gap-3">
-              <div>
                 <label for="rev-cust-name" class="block text-xs font-medium text-[#E5E7EB]/85 mb-1">Your Name</label>
                 <input id="rev-cust-name" type="text" placeholder="e.g., Kiran Kumar" class="w-full px-3 py-2.5 rounded-xl bg-[#111116] border border-white/15 text-sm text-white placeholder-[#9CA3AF]/60 focus:border-[#D98B2B] focus:outline-none" />
               </div>
-              <div>
-                <span class="block text-xs font-medium text-[#E5E7EB]/85 mb-1">Star Rating</span>
-                <div id="rev-star-picker" class="flex items-center gap-1.5 pt-1" role="radiogroup" aria-label="Star Rating">
-                  <button type="button" data-star="1" aria-label="1 Star" class="rev-star-btn text-xl text-[#F0B254]">★</button>
-                  <button type="button" data-star="2" aria-label="2 Stars" class="rev-star-btn text-xl text-[#F0B254]">★</button>
-                  <button type="button" data-star="3" aria-label="3 Stars" class="rev-star-btn text-xl text-[#F0B254]">★</button>
-                  <button type="button" data-star="4" aria-label="4 Stars" class="rev-star-btn text-xl text-[#F0B254]">★</button>
-                  <button type="button" data-star="5" aria-label="5 Stars" class="rev-star-btn text-xl text-[#F0B254]">★</button>
-                </div>
+            </div>
+
+            <div>
+              <span class="block text-xs font-medium text-[#E5E7EB]/85 mb-1">Star Rating</span>
+              <div id="rev-star-picker" class="flex items-center gap-1.5 pt-0.5" role="radiogroup" aria-label="Star Rating">
+                <button type="button" data-star="1" aria-label="1 Star" class="rev-star-btn text-xl text-[#F0B254]">★</button>
+                <button type="button" data-star="2" aria-label="2 Stars" class="rev-star-btn text-xl text-[#F0B254]">★</button>
+                <button type="button" data-star="3" aria-label="3 Stars" class="rev-star-btn text-xl text-[#F0B254]">★</button>
+                <button type="button" data-star="4" aria-label="4 Stars" class="rev-star-btn text-xl text-[#F0B254]">★</button>
+                <button type="button" data-star="5" aria-label="5 Stars" class="rev-star-btn text-xl text-[#F0B254]">★</button>
               </div>
             </div>
 
@@ -395,9 +406,23 @@
               <span>1-Tap Copy &amp; Post on Google Reviews</span>
             </button>
 
-            <button id="rev-save-wall-btn" type="button" class="w-full py-2.5 px-4 rounded-xl border border-white/15 text-xs font-semibold text-[#E5E7EB] hover:border-[#D98B2B] transition-colors">
-              Save Feedback to Studio Wall Only
-            </button>
+            <div class="grid grid-cols-2 gap-2.5">
+              <button id="rev-copy-only-btn" type="button" class="py-2.5 px-3 rounded-xl border border-white/15 text-xs font-semibold text-[#E5E7EB] hover:border-[#D98B2B] transition-colors">
+                Copy Text Only
+              </button>
+              <button id="rev-save-wall-btn" type="button" class="py-2.5 px-3 rounded-xl border border-white/15 text-xs font-semibold text-[#E5E7EB] hover:border-[#D98B2B] transition-colors">
+                Post to Studio Wall
+              </button>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-[#111116] border border-white/10 flex items-center gap-3.5">
+              <div id="cust-google-review-qr" class="p-1.5 rounded-xl bg-white shrink-0"></div>
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-white">Scan on Phone to Review</p>
+                <p class="text-[11px] text-[#9CA3AF] mt-0.5">Point your camera here at our Khammam lounge to open Pushpa Car Gallery on Google Maps.</p>
+                <a id="cust-google-direct-link" href="https://maps.google.com/maps?cid=5094792611686717263" target="_blank" rel="noopener" class="inline-block mt-1.5 text-xs font-semibold text-[#F0B254] hover:underline">Open Google Maps Directly →</a>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -536,6 +561,6 @@
     </div>
   </aside>
 
-  <script type="module" src="customer.js"></script>
+  <script type="module" src="customer.js?v=20261215"></script>
 </body>
 </html>

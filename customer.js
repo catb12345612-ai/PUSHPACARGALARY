@@ -58,6 +58,7 @@ const state = {
   cartPayMethod: 'Pay at Shop',
   reviewRating: 5,
   reviewsLimit: 6,
+  reviewsFilterCategory: 'All',
   trackerTimer: null
 };
 
@@ -191,6 +192,10 @@ function applySiteMediaAndBrand() {
   const googleUrl = getGoogleReviewUrl();
   const googleLink = document.getElementById('location-google-link');
   if (googleLink) googleLink.href = googleUrl;
+  const custDirectLink = document.getElementById('cust-google-direct-link');
+  if (custDirectLink) custDirectLink.href = googleUrl;
+  const custQrEl = document.getElementById('cust-google-review-qr');
+  if (custQrEl) renderQrCode(custQrEl, googleUrl, 76, '#09090C');
 
   const phone = s.phone || SHOP_INFO.phone;
   const callLink = document.getElementById('location-call-link');
@@ -776,6 +781,16 @@ function renderTrackerResults(queryText) {
               `;
             }).join('')}
           </div>
+          ${
+            timing.done
+              ? `<div class="pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
+                  <span class="text-xs text-emerald-300 font-medium">Loved your ${esc(j.carModel || j.vehicleNumber)} finish? Share a 1-tap review!</span>
+                  <button type="button" data-tracker-review="${esc(j.serviceName || 'Foam Wash')}" data-tracker-car="${esc(j.carModel || '')}" data-tracker-name="${esc(j.customerName || '')}" class="px-4 py-2 rounded-xl bg-gradient-to-r from-[#D98B2B] to-[#F0B254] text-[#09090C] text-xs font-bold hover:brightness-110">
+                    Leave 5★ Google Review
+                  </button>
+                </div>`
+              : ''
+          }
         </div>
       `;
     })
@@ -859,9 +874,39 @@ function refreshLiveTrackerTimers() {
 
 function renderReviewsFeed() {
   if (!els.reviewsFeed) return;
-  const allReviews = Object.values(state.reviews || {})
+  const allPublished = Object.values(state.reviews || {})
     .filter((r) => r && r.published !== false && r.text)
     .sort((a, b) => safeNum(b.createdAt, 0) - safeNum(a.createdAt, 0));
+
+  const avgEl = document.getElementById('reviews-avg-rating');
+  const cntEl = document.getElementById('reviews-count-label');
+  if (avgEl && allPublished.length > 0) {
+    const sum = allPublished.reduce((acc, r) => acc + Math.min(5, Math.max(1, safeNum(r.rating, 5))), 0);
+    const avg = (sum / allPublished.length).toFixed(1);
+    avgEl.textContent = `${avg} / 5`;
+  }
+  if (cntEl) {
+    cntEl.textContent = `${allPublished.length} Studio & Google Reviews`;
+  }
+
+  const pillsEl = document.getElementById('reviews-category-pills');
+  if (pillsEl) {
+    const cats = ['All', ...new Set(allPublished.map((r) => r.category).filter(Boolean))];
+    pillsEl.innerHTML = cats
+      .map((cat) => {
+        const active = cat === state.reviewsFilterCategory;
+        return `<button type="button" data-rev-filter-cat="${esc(cat)}" class="px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
+          active
+            ? 'bg-[#D98B2B] text-[#09090C] border-[#D98B2B]'
+            : 'bg-[#09090C] text-[#E5E7EB]/80 border-white/15 hover:border-[#D98B2B]/50'
+        }">${esc(cat)}</button>`;
+      })
+      .join('');
+  }
+
+  const allReviews = allPublished.filter(
+    (r) => state.reviewsFilterCategory === 'All' || r.category === state.reviewsFilterCategory
+  );
 
   const visible = allReviews.slice(0, state.reviewsLimit);
 
@@ -910,6 +955,7 @@ function renderStarPicker() {
 
 async function generateCustomerDraftComment() {
   const category = document.getElementById('rev-cust-cat')?.value || 'All';
+  const tone = document.getElementById('rev-cust-tone')?.value || 'Balanced';
   const vehicle = document.getElementById('rev-cust-vehicle')?.value.trim() || '';
   const customerName = document.getElementById('rev-cust-name')?.value.trim() || '';
   const rating = state.reviewRating;
@@ -923,6 +969,7 @@ async function generateCustomerDraftComment() {
         body: JSON.stringify({
           count: 1,
           category,
+          tone,
           vehicle,
           customerName,
           rating,
@@ -942,7 +989,7 @@ async function generateCustomerDraftComment() {
   }
 
   const existingTexts = Object.values(state.reviews || {}).map((r) => r.text);
-  const local = generateReviewCommentsLocal({ count: 1, category, vehicle, customerName, rating, existingTexts });
+  const local = generateReviewCommentsLocal({ count: 1, category, tone, vehicle, customerName, rating, existingTexts });
   if (local[0] && textarea) {
     textarea.value = local[0].text;
   }
@@ -1326,6 +1373,25 @@ function bindEvents() {
   });
 
   // Reviews & 1-Tap Google Review System
+  document.getElementById('reviews-category-pills')?.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-rev-filter-cat]');
+    if (!btn) return;
+    state.reviewsFilterCategory = btn.dataset.revFilterCat || 'All';
+    state.reviewsLimit = 6;
+    renderReviewsFeed();
+  });
+
+  els.trackerResults?.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-tracker-review]');
+    if (!btn) return;
+    const carInp = document.getElementById('rev-cust-vehicle');
+    const nameInp = document.getElementById('rev-cust-name');
+    if (carInp && btn.dataset.trackerCar) carInp.value = btn.dataset.trackerCar;
+    if (nameInp && btn.dataset.trackerName) nameInp.value = btn.dataset.trackerName;
+    generateCustomerDraftComment();
+    document.getElementById('reviews')?.scrollIntoView({ behavior: 'smooth' });
+  });
+
   document.getElementById('rev-star-picker')?.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-star]');
     if (!btn) return;
@@ -1333,8 +1399,26 @@ function bindEvents() {
     renderStarPicker();
   });
 
+  ['rev-cust-cat', 'rev-cust-tone'].forEach((id) => {
+    document.getElementById(id)?.addEventListener('change', () => generateCustomerDraftComment());
+  });
+
   document.getElementById('rev-suggest-btn')?.addEventListener('click', () => {
     generateCustomerDraftComment();
+  });
+
+  document.getElementById('rev-copy-only-btn')?.addEventListener('click', async () => {
+    const text = (document.getElementById('rev-cust-text')?.value || '').trim();
+    if (!text) {
+      showToast('Tap "Generate New Comment Draft" or write a review first.', 'warning');
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast('Review text copied to clipboard!', 'success');
+    } catch {
+      showToast('Select the comment text above to copy.', 'info');
+    }
   });
 
   document.getElementById('rev-one-tap-google-btn')?.addEventListener('click', () => {
