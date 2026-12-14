@@ -676,6 +676,9 @@ export function copyTextSyncFriendly(text) {
   return copied;
 }
 
+const inMemoryUsedReviewIds = new Set();
+let inMemoryLastReviewId = '';
+
 /** Pick a random non-repeating review from the backend reviews bank, falling back to unlimited local generation. */
 export function pickRandomBackendReview(reviewsMap, { category = 'All' } = {}) {
   const allValid = Object.values(reviewsMap || {}).filter((r) => r && String(r.text || '').trim().length > 0);
@@ -687,18 +690,24 @@ export function pickRandomBackendReview(reviewsMap, { category = 'All' } = {}) {
 
   const storageKey = 'pcg_used_random_reviews_v1';
   const storedUsed = safeStorage.get(storageKey, []);
-  const usedSet = new Set(Array.isArray(storedUsed) ? storedUsed : []);
-  const lastId = safeStorage.get('pcg_last_random_review_id_v1', '');
+  const usedSet = new Set([
+    ...(Array.isArray(storedUsed) ? storedUsed : []),
+    ...inMemoryUsedReviewIds
+  ]);
+  const lastId = safeStorage.get('pcg_last_random_review_id_v1', '') || inMemoryLastReviewId;
 
   if (pool.length > 0) {
     let unused = pool.filter((r, idx) => !usedSet.has(String(r.id || `idx_${idx}`)));
     if (unused.length === 0) {
       usedSet.clear();
+      inMemoryUsedReviewIds.clear();
       unused = pool.length > 1 && lastId ? pool.filter((r) => String(r.id || '') !== lastId) : pool;
     }
     const picked = unused[Math.floor(Math.random() * unused.length)] || pool[0];
     const pickedKey = String(picked.id || picked.text.slice(0, 32));
     usedSet.add(pickedKey);
+    inMemoryUsedReviewIds.add(pickedKey);
+    inMemoryLastReviewId = pickedKey;
     safeStorage.set(storageKey, Array.from(usedSet).slice(-500));
     safeStorage.set('pcg_last_random_review_id_v1', pickedKey);
     return picked;

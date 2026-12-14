@@ -1,6 +1,6 @@
 // Pushpa Car Gallery - Customer Storefront, Real-Time Slot Booker, Spares Cart & Live Wash Tracker
-import { subscribeNode, syncPushWithId, isBackendAvailable } from './firebase-config.js?v=20261215c';
-import { DEFAULT_SERVICES, DEFAULT_INVENTORY, DEFAULT_OFFERS, DEFAULT_WASH_JOBS, DEFAULT_SITE_MEDIA, DEFAULT_REVIEWS } from './seed-data.js?v=20261215c';
+import { subscribeNode, syncPushWithId, isBackendAvailable } from './firebase-config.js?v=20261215d';
+import { DEFAULT_SERVICES, DEFAULT_INVENTORY, DEFAULT_OFFERS, DEFAULT_WASH_JOBS, DEFAULT_SITE_MEDIA, DEFAULT_REVIEWS } from './seed-data.js?v=20261215d';
 import {
   SHOP_INFO,
   PART_CATEGORIES,
@@ -28,7 +28,7 @@ import {
   copyAndOpenGoogleReview,
   instantRandomGoogleReview,
   showToast
-} from './utils.js?v=20261215c';
+} from './utils.js?v=20261215d';
 
 const state = {
   services: { ...DEFAULT_SERVICES },
@@ -222,6 +222,18 @@ function applySiteMediaAndBrand() {
       if (heroSource && heroSource.getAttribute('src') !== videoUrl) {
         heroSource.setAttribute('src', videoUrl);
         heroVideo.load();
+      }
+      if (!heroVideo.dataset.errBound) {
+        heroVideo.dataset.errBound = '1';
+        const showPosterFallback = () => {
+          heroVideo.classList.add('hidden');
+          if (heroFallback) {
+            heroFallback.src = sanitizeUrl(state.siteMedia?.heroPoster, 'assets/service-ceramic.jpg');
+            heroFallback.classList.remove('hidden');
+          }
+        };
+        heroVideo.addEventListener('error', showPosterFallback);
+        heroSource?.addEventListener('error', showPosterFallback);
       }
     } else if (m.heroPoster) {
       heroVideo.classList.add('hidden');
@@ -740,6 +752,7 @@ function renderTrackerResults(queryText) {
               <div class="flex flex-wrap items-center gap-2">
                 <span class="text-xs font-bold text-[#F0B254]">${esc(j.jobCode || j.bookingCode || 'LIVE BAY')}</span>
                 <span class="px-2.5 py-0.5 rounded-full bg-white/10 text-xs text-white font-semibold">${esc(j.bay || 'Bay 1')}</span>
+                <button type="button" data-copy-track-url="${esc(j.vehicleNumber || j.jobCode || '')}" class="px-2 py-0.5 rounded-full border border-white/15 text-[11px] text-[#E5E7EB] hover:border-[#D98B2B] transition-colors">Copy Tracking Link</button>
               </div>
               <h3 class="mt-1 font-display text-2xl sm:text-3xl font-semibold text-white">${esc(j.vehicleNumber)} ${j.carModel ? `• ${esc(j.carModel)}` : ''}</h3>
               <p class="text-sm text-[#9CA3AF]">${esc(j.customerName)} | ${esc(j.serviceName)}</p>
@@ -787,9 +800,14 @@ function renderTrackerResults(queryText) {
             timing.done
               ? `<div class="pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
                   <span class="text-xs text-emerald-300 font-medium">Loved your ${esc(j.carModel || j.vehicleNumber)} finish? Share a 1-tap review!</span>
-                  <button type="button" data-tracker-review="${esc(j.serviceName || 'Foam Wash')}" data-tracker-car="${esc(j.carModel || '')}" data-tracker-name="${esc(j.customerName || '')}" class="px-4 py-2 rounded-xl bg-gradient-to-r from-[#D98B2B] to-[#F0B254] text-[#09090C] text-xs font-bold hover:brightness-110">
-                    Leave 5★ Google Review
-                  </button>
+                  <div class="flex flex-wrap gap-2">
+                    <button type="button" data-tracker-instant-google="${esc(j.serviceName || 'Foam Wash')}" class="px-4 py-2 rounded-xl bg-gradient-to-r from-[#D98B2B] to-[#F0B254] text-[#09090C] text-xs font-bold hover:brightness-110">
+                      ⚡ 1-Tap Google Review
+                    </button>
+                    <button type="button" data-tracker-review="${esc(j.serviceName || 'Foam Wash')}" data-tracker-car="${esc(j.carModel || '')}" data-tracker-name="${esc(j.customerName || '')}" class="px-3.5 py-2 rounded-xl border border-white/15 text-white text-xs font-semibold hover:border-[#D98B2B]">
+                      Custom Draft
+                    </button>
+                  </div>
                 </div>`
               : ''
           }
@@ -1397,6 +1415,28 @@ function bindEvents() {
   });
 
   els.trackerResults?.addEventListener('click', (e) => {
+    const copyBtn = e.target.closest('[data-copy-track-url]');
+    if (copyBtn) {
+      const code = copyBtn.dataset.copyTrackUrl || '';
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.set('track', code);
+        url.hash = 'tracker';
+        if (copyTextSyncFriendly(url.toString())) {
+          showToast(`Tracking link copied for ${code}!`, 'success');
+        }
+      } catch {
+        // Ignore URL build error
+      }
+      return;
+    }
+    const instantBtn = e.target.closest('[data-tracker-instant-google]');
+    if (instantBtn) {
+      const picked = instantRandomGoogleReview(state.reviews, getGoogleReviewUrl(), { category: 'All' });
+      const textarea = document.getElementById('rev-cust-text');
+      if (textarea && picked?.text) textarea.value = picked.text;
+      return;
+    }
     const btn = e.target.closest('[data-tracker-review]');
     if (!btn) return;
     const carInp = document.getElementById('rev-cust-vehicle');

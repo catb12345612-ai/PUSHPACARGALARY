@@ -7,8 +7,10 @@ import {
   syncUpdate,
   syncPushWithId,
   syncRemove,
-  syncAudit
-} from './firebase-config.js?v=20261215c';
+  syncAudit,
+  authSignIn,
+  authSignOut
+} from './firebase-config.js?v=20261215d';
 import {
   DEFAULT_SERVICES,
   DEFAULT_INVENTORY,
@@ -18,7 +20,7 @@ import {
   DEFAULT_SITE_MEDIA,
   DEFAULT_REVIEWS,
   buildSeedPayload
-} from './seed-data.js?v=20261215c';
+} from './seed-data.js?v=20261215d';
 import {
   SHOP_INFO,
   PART_CATEGORIES,
@@ -54,7 +56,7 @@ import {
   showToast,
   openConfirmModal,
   downloadTextFile
-} from './utils.js?v=20261215c';
+} from './utils.js?v=20261215d';
 
 const LOCKOUT_STORAGE_KEY = 'pcg_admin_lockout_v1';
 const CRITICAL_AUDIT_ACTIONS = new Set([
@@ -74,7 +76,10 @@ const CRITICAL_AUDIT_ACTIONS = new Set([
   'PART_DELETED',
   'SERVICE_DELETED',
   'OFFER_DELETED',
-  'WASH_JOB_DELETED'
+  'WASH_JOB_DELETED',
+  'EXPENSE_LOGGED',
+  'EXPENSE_DELETED',
+  'AUTH_SIGNIN'
 ]);
 
 const savedLockState = safeStorage.get(LOCKOUT_STORAGE_KEY, { failedAttempts: 0, lockoutUntil: 0 });
@@ -94,6 +99,7 @@ const state = {
   slotLocks: {},
   orders: {},
   bills: {},
+  expenses: {},
   stockLogs: {},
   suppliers: {},
   siteMedia: { ...DEFAULT_SITE_MEDIA },
@@ -321,6 +327,28 @@ function initPinGate() {
   });
 }
 
+function closeMobileSidebar() {
+  const sidebar = document.getElementById('admin-sidebar');
+  const backdrop = document.getElementById('mobile-sidebar-backdrop');
+  sidebar?.classList.add('hidden');
+  sidebar?.classList.remove('flex');
+  backdrop?.classList.add('hidden');
+}
+
+function toggleMobileSidebar() {
+  const sidebar = document.getElementById('admin-sidebar');
+  const backdrop = document.getElementById('mobile-sidebar-backdrop');
+  if (!sidebar) return;
+  const isHidden = sidebar.classList.contains('hidden');
+  if (isHidden) {
+    sidebar.classList.remove('hidden');
+    sidebar.classList.add('flex');
+    backdrop?.classList.remove('hidden');
+  } else {
+    closeMobileSidebar();
+  }
+}
+
 // ---------------- NAVIGATION & CLOCK ----------------
 function switchTab(tabName) {
   state.activeTab = tabName;
@@ -334,7 +362,7 @@ function switchTab(tabName) {
     panel.classList.toggle('hidden', panel.id !== `tab-${tabName}`);
   });
   if (window.innerWidth < 1024) {
-    document.getElementById('admin-sidebar')?.classList.add('hidden');
+    closeMobileSidebar();
   }
   if (tabName === 'analytics') renderAnalytics();
   if (tabName === 'bays') renderWashJobs();
@@ -980,8 +1008,11 @@ function computeRollup(cutoffMs) {
     (s, b) => s + (b.items || []).filter((i) => i.kind === 'part').reduce((q, i) => q + safeNum(i.qty, 1), 0),
     0
   );
+  const expensesList = Object.values(state.expenses || {}).filter((ex) => ex && safeNum(ex.timestamp, 0) >= cutoffMs);
+  const expensesTotal = expensesList.reduce((s, ex) => s + safeNum(ex.amount, 0), 0);
+  const netProfit = profit - expensesTotal;
   const avgBill = safeDiv(gross, bills.length, 0);
-  return { count: bills.length, gross, profit, cash, upi, card, split, khata, partsSold, avgBill };
+  return { count: bills.length, gross, profit, expensesTotal, netProfit, cash, upi, card, split, khata, partsSold, avgBill };
 }
 
 function renderAnalytics() {
@@ -1003,7 +1034,7 @@ function renderAnalytics() {
     { label: 'Wash Jobs & Bookings', value: String(Math.max(washJobsCount, bookingsCount)), sub: `${washJobsCount} Bay Jobs | ${bookingsCount} Slots`, accent: 'text-amber-700' },
     { label: 'Parts Sold', value: String(stats.partsSold), sub: 'Units billed', accent: 'text-emerald-700' },
     { label: 'Cash / UPI / Card', value: `${formatINR(stats.cash)}`, sub: `UPI ${formatINR(stats.upi)} | Card ${formatINR(stats.card)}`, accent: 'text-slate-900' },
-    { label: 'Est. Net Profit', value: formatINR(stats.profit), sub: `${safeDiv(stats.profit * 100, stats.gross, 0).toFixed(1)}% margin | Khata ${formatINR(stats.khata)}`, accent: 'text-emerald-700' }
+    { label: 'Est. Net Profit', value: formatINR(stats.netProfit), sub: `Gross ${formatINR(stats.profit)} | Exp ${formatINR(stats.expensesTotal)}`, accent: stats.netProfit >= 0 ? 'text-emerald-700' : 'text-red-700' }
   ];
 
   const kpiGrid = document.getElementById('ana-kpi-grid');
@@ -2214,6 +2245,56 @@ function renderBillsHistory() {
   `;
 }
 
+function renderExpensesSection() {
+  const dateInp = document.getElementById('exp-date');
+  if (dateInp && !dateInp.value) dateInp.value = getTodayDateKey();
+
+  const rows = Object.values(state.expenses || {})
+    .filter(Boolean)
+    .sort((a, b) => safeNum(b.timestamp, 0) - safeNum(a.timestamp, 0));
+  const total = rows.reduce((s, r) => s + safeNum(r.amount, 0), 0);
+  const badge = document.getElementById('expenses-total-badge');
+  if (badge) badge.textContent = `Total: ${formatINR(total)}`;
+
+  const wrap = document.getElementById('expenses-list');
+  if (!wrap) return;
+  if (rows.length === 0) {
+    wrap.innerHTML = '<p class="text-xs text-slate-500 p-3 text-center">No shop expenses logged yet.</p>';
+    return;
+  }
+
+  wrap.innerHTML = `
+    <table class="w-full text-xs text-left border-collapse">
+      <thead>
+        <tr class="border-b border-slate-200 text-slate-600">
+          <th class="py-2 pr-3">Date</th>
+          <th class="py-2 px-2">Category</th>
+          <th class="py-2 px-2">Note</th>
+          <th class="py-2 px-2">Amount</th>
+          <th class="py-2 pl-2 text-right">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${rows
+          .slice(0, 40)
+          .map(
+            (r) => `
+          <tr class="border-b border-slate-100">
+            <td class="py-2 pr-3 tabular-nums">${esc(r.date || getTodayDateKey(new Date(safeNum(r.timestamp, Date.now()))))}</td>
+            <td class="py-2 px-2 font-semibold text-slate-800">${esc(r.category || 'Expense')}</td>
+            <td class="py-2 px-2 text-slate-600">${esc(r.note || '-')}</td>
+            <td class="py-2 px-2 font-bold text-red-700 tabular-nums">${esc(formatINR(r.amount))}</td>
+            <td class="py-2 pl-2 text-right">
+              <button type="button" data-del-expense="${esc(r.id)}" class="font-semibold text-red-700 hover:underline">Delete</button>
+            </td>
+          </tr>`
+          )
+          .join('')}
+      </tbody>
+    </table>
+  `;
+}
+
 // ---------------- SETTINGS FORM ----------------
 function renderSettingsForm() {
   const s = state.settings;
@@ -2719,6 +2800,7 @@ function renderAll() {
   renderAuditInspector();
   renderStockSection();
   renderBillsHistory();
+  renderExpensesSection();
   renderSettingsForm();
   if (state.activeTab === 'analytics') renderAnalytics();
 }
@@ -2738,8 +2820,11 @@ function bindEvents() {
     true
   );
 
-  document.getElementById('mobile-nav-toggle')?.addEventListener('click', () => {
-    document.getElementById('admin-sidebar')?.classList.toggle('hidden');
+  document.getElementById('mobile-nav-toggle')?.addEventListener('click', toggleMobileSidebar);
+  document.getElementById('mobile-sidebar-close')?.addEventListener('click', closeMobileSidebar);
+  document.getElementById('mobile-sidebar-backdrop')?.addEventListener('click', closeMobileSidebar);
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && window.innerWidth < 1024) closeMobileSidebar();
   });
 
   document.querySelectorAll('.admin-tab').forEach((btn) => {
@@ -3873,6 +3958,57 @@ function bindEvents() {
     }
   });
 
+  // Daily Shop Expenses
+  document.getElementById('expense-form')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const category = document.getElementById('exp-cat')?.value || 'Chemicals & Consumables';
+    const amount = safeNum(document.getElementById('exp-amt')?.value, 0);
+    const date = document.getElementById('exp-date')?.value || getTodayDateKey();
+    const note = (document.getElementById('exp-note')?.value || '').trim();
+    if (amount <= 0) {
+      showToast('Enter a valid expense amount greater than ₹0.', 'warning');
+      return;
+    }
+    const ts = Date.parse(`${date}T12:00:00`) || Date.now();
+    const res = syncPushWithId('expenses', {
+      category,
+      amount,
+      date,
+      note,
+      timestamp: ts
+    });
+    state.expenses[res.id] = res.payload;
+    recordAudit('EXPENSE_LOGGED', 'EXPENSE', `${category}: ${formatINR(amount)} (${note || date})`);
+    if (document.getElementById('exp-amt')) document.getElementById('exp-amt').value = '';
+    if (document.getElementById('exp-note')) document.getElementById('exp-note').value = '';
+    renderExpensesSection();
+    if (state.activeTab === 'analytics') renderAnalytics();
+    showToast(`Expense logged: ${formatINR(amount)}`, 'success');
+  });
+
+  document.getElementById('expenses-list')?.addEventListener('click', async (e) => {
+    const delBtn = e.target.closest('[data-del-expense]');
+    if (!delBtn) return;
+    const id = delBtn.dataset.delExpense;
+    const exp = state.expenses[id];
+    if (!exp) return;
+    const ok = await openConfirmModal({
+      title: 'Delete Expense Entry?',
+      message: `Remove ${exp.category} (${formatINR(exp.amount)})? Enter Admin PIN to confirm.`,
+      confirmLabel: 'Delete Expense',
+      destructive: true,
+      requirePin: true,
+      verifyPinFn: verifyAdminPin
+    });
+    if (!ok) return;
+    delete state.expenses[id];
+    syncRemove(`expenses/${id}`);
+    recordAudit('EXPENSE_DELETED', 'EXPENSE', `Deleted ${exp.category} (${formatINR(exp.amount)})`);
+    renderExpensesSection();
+    if (state.activeTab === 'analytics') renderAnalytics();
+    showToast('Expense removed.', 'warning');
+  });
+
   // Settings Form
   document.getElementById('settings-form')?.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -3891,9 +4027,25 @@ function bindEvents() {
       defaultBayCapacity: Math.max(1, safeNum(document.getElementById('set-bay-cap')?.value, 2)),
       autoLockMinutes: Math.max(1, safeNum(document.getElementById('set-autolock')?.value, 15))
     };
-    if (newPin.length >= 4) {
+    if (newPin.length > 0) {
+      if (!/^\d{4,12}$/.test(newPin)) {
+        showToast('New Admin PIN must be 4 to 12 numeric digits.', 'error');
+        return;
+      }
+      const verified = await openConfirmModal({
+        title: 'Authorize Admin PIN Change',
+        message: 'Enter your CURRENT Admin PIN to authorize setting the new security PIN.',
+        confirmLabel: 'Verify & Update PIN',
+        destructive: true,
+        requirePin: true,
+        verifyPinFn: verifyAdminPin
+      });
+      if (!verified) {
+        showToast('PIN change cancelled.', 'info');
+        return;
+      }
       patch.adminPinHash = await sha256Hex(newPin);
-      recordAudit('PIN_CHANGED', 'SECURITY', 'Admin PIN updated');
+      recordAudit('PIN_CHANGED', 'SECURITY', 'Admin PIN updated (verified with current PIN)');
     }
     state.settings = { ...state.settings, ...patch };
     state.siteMedia.googleReviewUrl = googleReviewUrl;
@@ -3903,11 +4055,63 @@ function bindEvents() {
     resetInactivityTimer();
     showToast('Shop settings saved and synced.', 'success');
   });
+
+  // Firebase Cloud Auth Form
+  document.getElementById('fb-auth-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = document.getElementById('fb-auth-email')?.value.trim() || '';
+    const password = document.getElementById('fb-auth-password')?.value || '';
+    if (!email || !password) {
+      showToast('Enter both Firebase admin email and password.', 'warning');
+      return;
+    }
+    const btn = document.getElementById('fb-auth-signin-btn');
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = 'Signing In...';
+    }
+    try {
+      const user = await authSignIn(email, password);
+      recordAudit('AUTH_SIGNIN', 'SECURITY', `Firebase Cloud Auth signed in (${user?.email || email})`);
+      if (document.getElementById('fb-auth-password')) document.getElementById('fb-auth-password').value = '';
+      showToast(`Signed in to Firebase Cloud as ${user?.email || email}`, 'success');
+    } catch (err) {
+      showToast(`Firebase Sign-In failed: ${err?.message || 'Check credentials / enable Email Auth'}`, 'error');
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = 'Sign In Cloud';
+      }
+    }
+  });
+
+  document.getElementById('fb-auth-signout-btn')?.addEventListener('click', async () => {
+    await authSignOut();
+    showToast('Signed out of Firebase Cloud session.', 'info');
+  });
 }
 
 // ---------------- SUBSCRIPTIONS ----------------
 function initSubscriptions() {
-  subscribeConnectionStatus(({ online, syncing, backend, firebaseBlocked, pendingWrites }) => {
+  subscribeConnectionStatus(({ online, syncing, backend, firebaseBlocked, authEmail, pendingWrites }) => {
+    const authBadge = document.getElementById('fb-auth-status-badge');
+    const signOutBtn = document.getElementById('fb-auth-signout-btn');
+    if (authBadge) {
+      if (authEmail) {
+        authBadge.textContent = `Signed In: ${authEmail}`;
+        authBadge.className = 'px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold';
+        signOutBtn?.classList.remove('hidden');
+      } else if (firebaseBlocked) {
+        authBadge.textContent = 'Cloud Blocked by Rules — Sign In Below';
+        authBadge.className = 'px-3 py-1 rounded-full bg-red-100 text-red-800 text-xs font-bold';
+        signOutBtn?.classList.add('hidden');
+      } else {
+        authBadge.textContent = 'Not Signed In (PIN Session Active)';
+        authBadge.className = 'px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-bold';
+        signOutBtn?.classList.add('hidden');
+      }
+    }
+
     const pill = document.getElementById('sync-status-pill');
     if (!pill) return;
     pill.innerHTML = '';
@@ -3916,6 +4120,10 @@ function initSubscriptions() {
     if (syncing) {
       dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse';
       txt.textContent = `Syncing (${pendingWrites})...`;
+      pill.className = 'inline-flex items-center gap-1.5 text-[11px] mt-0.5 text-amber-300';
+    } else if (firebaseBlocked && !backend) {
+      dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400';
+      txt.textContent = 'Cloud Auth Needed (Sign in under Settings)';
       pill.className = 'inline-flex items-center gap-1.5 text-[11px] mt-0.5 text-amber-300';
     } else if (backend) {
       dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400';
@@ -4040,6 +4248,12 @@ function initSubscriptions() {
   subscribeNode('bills', (data) => {
     state.bills = data || {};
     renderBillsHistory();
+    if (state.activeTab === 'analytics') renderAnalytics();
+  });
+
+  subscribeNode('expenses', (data) => {
+    state.expenses = data || {};
+    renderExpensesSection();
     if (state.activeTab === 'analytics') renderAnalytics();
   });
 

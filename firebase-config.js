@@ -11,7 +11,13 @@ import {
   remove,
   runTransaction
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
-import { safeStorage, generateCode } from "./utils.js?v=20261215c";
+import {
+  getAuth,
+  onAuthStateChanged,
+  signInWithEmailAndPassword,
+  signOut
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import { safeStorage, generateCode } from "./utils.js?v=20261215d";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDbaJtPbbT_D9TvlOWNYbtL5TfZWSOCMvg",
@@ -35,6 +41,12 @@ try {
 export { analytics };
 
 export const db = getDatabase(app);
+let auth = null;
+try {
+  auth = getAuth(app);
+} catch {
+  auth = null;
+}
 
 const CACHE_KEY = 'pcg_rtdb_cache_v1';
 const QUEUE_KEY = 'pcg_rtdb_queue_v1';
@@ -44,6 +56,7 @@ let backendAvailable = false;
 let backendChecked = false;
 let firebaseWriteBlocked = false;
 let isFlushingQueue = false;
+let currentAuthUser = null;
 
 const connectionListeners = new Set();
 const nodeSubscribers = new Map(); // nodePath -> Set<cb>
@@ -98,6 +111,8 @@ function getConnectionSnapshot() {
     syncing: isFlushingQueue,
     backend: backendAvailable,
     firebaseBlocked: firebaseWriteBlocked,
+    authEmail: currentAuthUser?.email || '',
+    authUid: currentAuthUser?.uid || '',
     pendingWrites: getPendingQueueCount()
   };
 }
@@ -562,6 +577,38 @@ export async function syncRunTransaction(fullPath, updaterFn) {
   } catch {
     return null;
   }
+}
+
+if (auth) {
+  onAuthStateChanged(auth, (user) => {
+    currentAuthUser = user || null;
+    if (user) {
+      firebaseWriteBlocked = false;
+      flushOfflineQueue();
+    }
+    notifyConnectionListeners();
+  });
+}
+
+export function getFirebaseAuthUser() {
+  return currentAuthUser;
+}
+
+export async function authSignIn(email, password) {
+  if (!auth) throw new Error('Firebase Auth module unavailable.');
+  const cred = await signInWithEmailAndPassword(auth, String(email || '').trim(), String(password || ''));
+  currentAuthUser = cred.user || null;
+  firebaseWriteBlocked = false;
+  await flushOfflineQueue();
+  notifyConnectionListeners();
+  return currentAuthUser;
+}
+
+export async function authSignOut() {
+  if (!auth) return;
+  await signOut(auth);
+  currentAuthUser = null;
+  notifyConnectionListeners();
 }
 
 export { ref, onValue, set, push, update, remove, runTransaction };

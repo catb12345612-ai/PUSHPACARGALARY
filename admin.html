@@ -12,7 +12,7 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
-  <link rel="stylesheet" href="styles.css?v=20261215c" />
+  <link rel="stylesheet" href="styles.css?v=20261215d" />
 </head>
 <body class="owner-console selection:bg-amber-200 selection:text-slate-900">
   <!-- Admin PIN Gate Overlay -->
@@ -78,8 +78,13 @@
 
   <!-- Shell: Left Vertical Command Rail + Main Workspace -->
   <div class="flex min-h-[calc(100vh-64px)]">
+    <div id="mobile-sidebar-backdrop" class="fixed inset-0 z-20 bg-slate-950/60 backdrop-blur-xs hidden lg:hidden"></div>
     <!-- Left Navigation Sidebar -->
     <aside id="admin-sidebar" class="hidden lg:flex lg:w-64 shrink-0 flex-col justify-between bg-slate-900 text-slate-200 border-r border-slate-800 p-3 fixed lg:sticky top-16 bottom-0 left-0 z-30 w-64 lg:h-[calc(100vh-64px)] overflow-y-auto atelier-scroll">
+      <div class="lg:hidden flex items-center justify-between pb-2 mb-2 border-b border-slate-800">
+        <span class="text-xs font-bold uppercase tracking-wider text-amber-400">Admin Navigation</span>
+        <button id="mobile-sidebar-close" type="button" class="px-2 py-1 rounded-lg bg-slate-800 text-xs text-slate-200 hover:text-white">Close</button>
+      </div>
       <nav class="space-y-1" role="tablist" aria-label="Admin Modules">
         <button type="button" class="admin-tab w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors" data-tab="pos">
           <span>Counter POS</span>
@@ -625,6 +630,31 @@
 
         <div id="khata-summary-banner" class="hidden pos-surface rounded-2xl p-4 bg-amber-50 border-amber-300 space-y-2"></div>
         <div id="bills-history-list" class="pos-surface rounded-2xl p-4 overflow-x-auto"></div>
+
+        <!-- Shop Expenses & Overhead Log -->
+        <div class="pos-surface rounded-2xl p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-display text-2xl font-bold text-slate-900">Daily Shop Expenses &amp; Net Profit Log</h3>
+              <p class="text-xs text-slate-500">Track chemicals, foam, staff wages, electricity &amp; rent. Automatically deducted from Net Profit in Analytics.</p>
+            </div>
+            <span id="expenses-total-badge" class="px-3 py-1 rounded-full bg-red-50 border border-red-200 text-red-700 text-xs font-bold tabular-nums">Total: ₹0</span>
+          </div>
+          <form id="expense-form" class="grid sm:grid-cols-5 gap-2.5 text-xs">
+            <select id="exp-cat" aria-label="Expense Category" class="px-3 py-2 rounded-xl border border-slate-300 bg-white">
+              <option value="Chemicals & Consumables">Chemicals &amp; Consumables</option>
+              <option value="Staff Wages">Staff Wages</option>
+              <option value="Rent & Electricity">Rent &amp; Electricity</option>
+              <option value="Equipment & Maintenance">Equipment &amp; Maintenance</option>
+              <option value="Hospitality & Other">Hospitality &amp; Other</option>
+            </select>
+            <input id="exp-amt" type="number" min="1" step="1" required placeholder="Amount (₹)" class="px-3 py-2 rounded-xl border border-slate-300 bg-white tabular-nums" />
+            <input id="exp-date" type="date" aria-label="Expense Date" class="px-3 py-2 rounded-xl border border-slate-300 bg-white" />
+            <input id="exp-note" type="text" placeholder="Note (e.g. 5L Snow Foam)" class="px-3 py-2 rounded-xl border border-slate-300 bg-white" />
+            <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 text-white font-bold hover:bg-slate-800">+ Log Expense</button>
+          </form>
+          <div id="expenses-list" class="overflow-x-auto"></div>
+        </div>
       </section>
 
       <!-- 9. SHOP SETTINGS -->
@@ -671,6 +701,35 @@
           </div>
           <button type="submit" class="px-6 py-2.5 rounded-xl bg-emerald-700 text-white text-sm font-bold hover:bg-emerald-800">Save Shop Settings</button>
         </form>
+
+        <!-- Firebase Cloud Authentication & Rules Status -->
+        <div class="pos-surface rounded-2xl p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="font-display text-2xl font-bold text-slate-900">Firebase Cloud Security &amp; Rules</h3>
+              <p class="text-xs text-slate-500">Sign in with your Firebase Admin account when production Firebase Rules (<code class="px-1 py-0.5 rounded bg-slate-100">auth != null</code>) are active.</p>
+            </div>
+            <span id="fb-auth-status-badge" class="px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-bold">Not Signed In (PIN Session Active)</span>
+          </div>
+
+          <form id="fb-auth-form" class="grid sm:grid-cols-3 gap-3 text-xs">
+            <input id="fb-auth-email" type="email" autocomplete="username" placeholder="Admin Firebase Email (e.g. owner@pushpa.in)" class="px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white" />
+            <input id="fb-auth-password" type="password" autocomplete="current-password" placeholder="Firebase Account Password" class="px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white" />
+            <div class="flex gap-2">
+              <button id="fb-auth-signin-btn" type="submit" class="flex-1 px-4 py-2.5 rounded-xl bg-slate-900 text-white font-bold hover:bg-slate-800">Sign In Cloud</button>
+              <button id="fb-auth-signout-btn" type="button" class="hidden px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-700 font-semibold hover:bg-slate-50">Sign Out</button>
+            </div>
+          </form>
+
+          <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950 space-y-1">
+            <p class="font-bold">Production Checklist (Firebase Console):</p>
+            <ol class="list-decimal pl-4 space-y-0.5">
+              <li>Open <strong>Firebase Console → Authentication → Sign-in method</strong> and enable <strong>Email/Password</strong>, then create your owner user in Users.</li>
+              <li>Open <strong>Firebase Console → Realtime Database → Rules</strong>, paste your local <code class="font-mono">firebase.rules.json</code>, and click <strong>Publish</strong>.</li>
+              <li>Sign in once above so this browser stores your encrypted Firebase session and syncs protected <code class="font-mono">bills</code>, <code class="font-mono">stockLogs</code>, <code class="font-mono">expenses</code>, and <code class="font-mono">auditLogs</code>.</li>
+            </ol>
+          </div>
+        </div>
       </section>
     </main>
   </div>
@@ -704,6 +763,6 @@
   <!-- Print Stage (Shown ONLY in @media print) -->
   <div id="print-stage"></div>
 
-  <script type="module" src="admin.js?v=20261215c"></script>
+  <script type="module" src="admin.js?v=20261215d"></script>
 </body>
 </html>
