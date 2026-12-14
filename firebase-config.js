@@ -15,9 +15,10 @@ import {
   getAuth,
   onAuthStateChanged,
   signInWithEmailAndPassword,
+  signInAnonymously,
   signOut
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import { safeStorage, generateCode } from "./utils.js?v=20261215d";
+import { safeStorage, generateCode } from "./utils.js?v=20261215e";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDbaJtPbbT_D9TvlOWNYbtL5TfZWSOCMvg",
@@ -597,6 +598,17 @@ export function getFirebaseAuthUser() {
 export async function authSignIn(email, password) {
   if (!auth) throw new Error('Firebase Auth module unavailable.');
   const cred = await signInWithEmailAndPassword(auth, String(email || '').trim(), String(password || ''));
+  currentAuthUser = cred.user || null;
+  firebaseWriteBlocked = false;
+  await flushOfflineQueue();
+  notifyConnectionListeners();
+  return currentAuthUser;
+}
+
+export async function authSignInAnonymous() {
+  if (!auth) throw new Error('Firebase Auth module unavailable.');
+  if (currentAuthUser) return currentAuthUser;
+  const cred = await signInAnonymously(auth);
   currentAuthUser = cred.user || null;
   firebaseWriteBlocked = false;
   await flushOfflineQueue();

@@ -9,8 +9,9 @@ import {
   syncRemove,
   syncAudit,
   authSignIn,
+  authSignInAnonymous,
   authSignOut
-} from './firebase-config.js?v=20261215d';
+} from './firebase-config.js?v=20261215e';
 import {
   DEFAULT_SERVICES,
   DEFAULT_INVENTORY,
@@ -20,7 +21,7 @@ import {
   DEFAULT_SITE_MEDIA,
   DEFAULT_REVIEWS,
   buildSeedPayload
-} from './seed-data.js?v=20261215d';
+} from './seed-data.js?v=20261215e';
 import {
   SHOP_INFO,
   PART_CATEGORIES,
@@ -56,7 +57,7 @@ import {
   showToast,
   openConfirmModal,
   downloadTextFile
-} from './utils.js?v=20261215d';
+} from './utils.js?v=20261215e';
 
 const LOCKOUT_STORAGE_KEY = 'pcg_admin_lockout_v1';
 const CRITICAL_AUDIT_ACTIONS = new Set([
@@ -77,6 +78,8 @@ const CRITICAL_AUDIT_ACTIONS = new Set([
   'SERVICE_DELETED',
   'OFFER_DELETED',
   'WASH_JOB_DELETED',
+  'BOOKING_DELETED',
+  'ORDER_DELETED',
   'EXPENSE_LOGGED',
   'EXPENSE_DELETED',
   'AUTH_SIGNIN'
@@ -130,6 +133,9 @@ const state = {
   lastBill: null,
   // Live Bays, Analytics, Logs, Reviews & Audit state
   bayFilter: 'active',
+  baySearch: '',
+  bkgSearch: '',
+  bkgFilter: 'all',
   anaPeriod: '30d',
   logTypeFilter: 'ALL',
   logSearch: '',
@@ -250,6 +256,7 @@ function unlockWorkspace() {
   document.getElementById('pin-gate-error')?.classList.add('hidden');
   resetInactivityTimer();
   recordAudit('ADMIN_UNLOCK', 'SECURITY', 'Executive workspace unlocked');
+  authSignInAnonymous().catch(() => {});
   renderAll();
 }
 
@@ -1231,12 +1238,16 @@ function renderWashJobs() {
   const grid = document.getElementById('admin-wash-jobs-grid');
   if (!grid) return;
 
+  const bayQ = state.baySearch.trim().toLowerCase();
   const filtered = allJobs
     .filter((j) => {
       const st = normalizeWashStage(j.status);
-      if (state.bayFilter === 'active') return st !== 'Delivered';
-      if (state.bayFilter === 'all') return true;
-      return st === state.bayFilter;
+      if (state.bayFilter === 'active' && st === 'Delivered') return false;
+      if (state.bayFilter !== 'active' && state.bayFilter !== 'all' && st !== state.bayFilter) return false;
+      if (!bayQ) return true;
+      return `${j.vehicleNumber} ${j.carModel} ${j.customerName} ${j.phone} ${j.jobCode} ${j.bookingCode} ${j.serviceName}`
+        .toLowerCase()
+        .includes(bayQ);
     })
     .sort((a, b) => safeNum(b.startedAt, 0) - safeNum(a.startedAt, 0));
 
@@ -1349,15 +1360,54 @@ function refreshAdminWashJobTimers() {
   });
 }
 
+function buildStageStepperHtml(dataAttr, itemId, currentStage) {
+  const normalized = normalizeWashStage(currentStage);
+  const stageIdx = Math.max(0, WASH_STAGES.indexOf(normalized));
+  return `
+    <div class="grid grid-cols-3 sm:grid-cols-6 gap-1">
+      ${WASH_STAGES.map((stage, idx) => {
+        const isCur = idx === stageIdx;
+        const isDone = idx < stageIdx;
+        return `<button type="button" ${dataAttr}="${esc(itemId)}::${esc(stage)}" class="px-1.5 py-1.5 rounded-lg border text-[10px] font-semibold leading-tight text-center transition-colors ${
+          isCur
+            ? 'bg-slate-900 text-white border-slate-900'
+            : isDone
+              ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
+              : 'bg-white text-slate-600 border-slate-200 hover:border-amber-500'
+        }">${esc(stage.split(' / ')[0])}</button>`;
+      }).join('')}
+    </div>
+  `;
+}
+
 // ---------------- BOOKINGS, SLOT LOCKS & PARTS ORDERS ----------------
 function renderBookingsAndOrders() {
-  const bookings = Object.values(state.bookings || {}).sort((a, b) => safeNum(b.createdAt, 0) - safeNum(a.createdAt, 0));
+  document.querySelectorAll('.bkg-filter-btn').forEach((btn) => {
+    const active = btn.dataset.bkgFilter === state.bkgFilter;
+    btn.className = active
+      ? 'bkg-filter-btn px-2.5 py-1 rounded-lg font-semibold bg-slate-900 text-white'
+      : 'bkg-filter-btn px-2.5 py-1 rounded-lg font-semibold text-slate-600';
+  });
+
+  const allBookings = Object.values(state.bookings || {}).sort((a, b) => safeNum(b.createdAt, 0) - safeNum(a.createdAt, 0));
+  const bq = state.bkgSearch.trim().toLowerCase();
+  const bookings = allBookings.filter((b) => {
+    if (!b) return false;
+    const st = normalizeWashStage(b.status);
+    const isDone = st === 'Ready for Pickup' || st === 'Delivered';
+    if (state.bkgFilter === 'active' && isDone) return false;
+    if (state.bkgFilter === 'done' && !isDone) return false;
+    if (!bq) return true;
+    return `${b.bookingCode} ${b.customerName} ${b.phone} ${b.vehicleNumber} ${b.vehicleModel} ${(b.serviceNames || []).join(' ')}`
+      .toLowerCase()
+      .includes(bq);
+  });
   const orders = Object.values(state.orders || {}).sort((a, b) => safeNum(b.createdAt, 0) - safeNum(a.createdAt, 0));
 
   const pendingBadge = document.getElementById('pending-badge');
   const openCount =
-    bookings.filter((b) => normalizeWashStage(b.status) !== 'Ready for Pickup' && normalizeWashStage(b.status) !== 'Delivered').length +
-    orders.filter((o) => o.status === 'Pending Confirmation').length;
+    allBookings.filter((b) => normalizeWashStage(b.status) !== 'Ready for Pickup' && normalizeWashStage(b.status) !== 'Delivered').length +
+    orders.filter((o) => o && o.status !== 'Completed' && o.status !== 'Cancelled').length;
   if (pendingBadge) pendingBadge.textContent = String(openCount);
 
   const bList = document.getElementById('admin-bookings-list');
@@ -1376,23 +1426,27 @@ function renderBookingsAndOrders() {
                     <h4 class="font-display text-2xl font-bold text-slate-900">${esc(b.customerName)} (${esc(b.vehicleNumber)})</h4>
                     <p class="text-xs text-slate-600">${esc(b.phone)} | ${esc(b.vehicleType)} | ${esc((b.serviceNames || []).join(', '))}</p>
                   </div>
-                  <span class="px-3 py-1 rounded-full bg-slate-900 text-white text-xs font-bold">${esc(st)}</span>
+                  <span class="px-3 py-1 rounded-full ${
+                    st === 'Delivered' ? 'bg-slate-200 text-slate-700' : st === 'Ready for Pickup' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-900 text-white'
+                  } text-xs font-bold">${esc(st)}</span>
                 </div>
-                <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-200">
-                  <button type="button" data-bkg-start-job="${esc(b.id)}" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800">Start Bay Job</button>
+                ${buildStageStepperHtml('data-bkg-stage', b.id, st)}
+                <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-200 text-xs">
+                  <button type="button" data-bkg-start-job="${esc(b.id)}" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white font-bold hover:bg-slate-800">Start Bay Job</button>
                   ${
                     nextStage
-                      ? `<button type="button" data-bkg-stage="${esc(b.id)}::${esc(nextStage)}" class="px-3 py-1.5 rounded-xl bg-emerald-700 text-white text-xs font-bold">Advance to ${esc(nextStage.split(' / ')[0])}</button>`
-                      : '<span class="text-xs font-semibold text-emerald-700">Completed</span>'
+                      ? `<button type="button" data-bkg-stage="${esc(b.id)}::${esc(nextStage)}" class="px-3 py-1.5 rounded-xl bg-emerald-700 text-white font-bold">Next: ${esc(nextStage.split(' / ')[0])}</button>`
+                      : '<span class="font-semibold text-emerald-700">Completed</span>'
                   }
-                  <button type="button" data-bkg-pos="${esc(b.id)}" class="px-3 py-1.5 rounded-xl bg-amber-100 text-amber-900 text-xs font-bold">Convert to POS Bill</button>
-                  <a href="${esc(buildWhatsAppUrl(b.phone, `Hello ${b.customerName}, your Pushpa Car Gallery booking ${b.bookingCode} (${b.vehicleNumber}) status is now: ${st}.\nTrack live: ${getPublicTrackUrl(b.bookingCode)}`))}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-semibold">WhatsApp Update</a>
+                  <button type="button" data-bkg-pos="${esc(b.id)}" class="px-3 py-1.5 rounded-xl bg-amber-100 text-amber-900 font-bold">Convert to POS Bill</button>
+                  <a href="${esc(buildWhatsAppUrl(b.phone, `Hello ${b.customerName}, your Pushpa Car Gallery booking ${b.bookingCode} (${b.vehicleNumber}) status is now: ${st}.\nTrack live: ${getPublicTrackUrl(b.vehicleNumber || b.bookingCode)}`))}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-xl border border-slate-300 font-semibold">WhatsApp</a>
+                  <button type="button" data-bkg-del="${esc(b.id)}" class="ml-auto text-red-700 font-bold hover:underline">Delete</button>
                 </div>
               </div>
             `;
           })
           .join('')
-      : '<div class="pos-surface rounded-2xl p-6 text-center text-xs text-slate-500">No studio bookings yet.</div>';
+      : '<div class="pos-surface rounded-2xl p-6 text-center text-xs text-slate-500">No bookings match this filter.</div>';
   }
 
   const lockGrid = document.getElementById('admin-slot-locks-grid');
@@ -1418,15 +1472,24 @@ function renderBookingsAndOrders() {
           .map(
             (o) => `
           <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2 text-xs">
-            <div class="flex items-center justify-between">
+            <div class="flex items-center justify-between gap-2">
               <strong class="text-amber-700">${esc(o.orderCode)}</strong>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                o.status === 'Completed' ? 'bg-emerald-100 text-emerald-800' : o.status === 'Ready for Pickup' ? 'bg-amber-100 text-amber-900' : 'bg-slate-200 text-slate-700'
+              }">${esc(o.status || 'Pending Confirmation')}</span>
               <span class="font-bold text-emerald-700 tabular-nums">${esc(formatINR(o.grandTotal))}</span>
             </div>
             <p class="font-bold text-slate-900">${esc(o.customerName)} (${esc(o.phone)})</p>
             <p class="text-slate-600">${esc((o.items || []).map((i) => `${i.name} x${i.qty}`).join(', '))}</p>
-            <div class="flex flex-wrap gap-2 pt-1">
-              <button type="button" data-order-pos="${esc(o.id)}" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white font-semibold">Load into POS</button>
-              <button type="button" data-order-done="${esc(o.id)}" class="px-2.5 py-1 rounded-lg bg-emerald-700 text-white font-semibold">${esc(o.status === 'Completed' ? 'Completed' : 'Mark Completed')}</button>
+            <div class="flex flex-wrap items-center gap-1.5 pt-1">
+              <select data-order-status="${esc(o.id)}" aria-label="Order Status" class="px-2 py-1 rounded-lg border border-slate-300 bg-white text-[11px] font-semibold">
+                ${['Pending Confirmation', 'Packing', 'Ready for Pickup', 'Completed', 'Cancelled']
+                  .map((stOpt) => `<option value="${esc(stOpt)}" ${(o.status || 'Pending Confirmation') === stOpt ? 'selected' : ''}>${esc(stOpt)}</option>`)
+                  .join('')}
+              </select>
+              <button type="button" data-order-pos="${esc(o.id)}" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white font-semibold">Load POS</button>
+              <a href="${esc(buildWhatsAppUrl(o.phone, `Hello ${o.customerName}, your Pushpa Car Gallery order ${o.orderCode} status is: ${o.status || 'Pending Confirmation'}.`))}" target="_blank" rel="noopener" class="px-2 py-1 rounded-lg border border-slate-300 bg-white font-semibold">WA</a>
+              <button type="button" data-order-del="${esc(o.id)}" class="ml-auto text-red-700 font-bold hover:underline">Delete</button>
             </div>
           </div>`
           )
@@ -2585,10 +2648,15 @@ function openOfferModal(existing = null) {
 }
 
 function openWashJobModal(prefill = null) {
+  const preServiceId = String(prefill?.serviceId || '');
   const srvOptions = Object.values(state.services || {})
     .filter((s) => s && s.active !== false)
-    .map((s) => `<option value="${esc(s.id)}">${esc(s.name)} (${esc(s.durationMins || 45)}m)</option>`)
+    .map((s) => `<option value="${esc(s.id)}" ${preServiceId === s.id ? 'selected' : ''}>${esc(s.name)} (${esc(s.durationMins || 45)}m)</option>`)
     .join('');
+  const customPrefill =
+    prefill?.serviceName && !preServiceId
+      ? `<option value="CUSTOM:${esc(prefill.serviceName)}" selected>${esc(prefill.serviceName)}</option>`
+      : '';
 
   openEntityModal(
     'Log Car Into Service Bay',
@@ -2606,6 +2674,7 @@ function openWashJobModal(prefill = null) {
           <label class="text-xs font-semibold text-slate-600">Service Selected *</label>
           <select name="serviceSelect" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300 bg-white">
             <option value="">Custom / Pick Below...</option>
+            ${customPrefill}
             ${srvOptions}
             <option value="CUSTOM:Foam Wash">Foam Wash</option>
             <option value="CUSTOM:Full Wash">Full Wash</option>
@@ -3059,6 +3128,31 @@ function bindEvents() {
 
   // Live Service Bays / Active Jobs Events
   document.getElementById('add-wash-job-btn')?.addEventListener('click', () => openWashJobModal(null));
+  document.getElementById('bay-search')?.addEventListener('input', (e) => {
+    state.baySearch = e.target.value || '';
+    renderWashJobs();
+  });
+  document.getElementById('clear-delivered-jobs-btn')?.addEventListener('click', async () => {
+    const ok = await openConfirmModal({
+      title: 'Clear Delivered / Today Done Bay Jobs?',
+      message: 'Downloads a full JSON + Excel backup first, removes Delivered wash jobs from the board, and syncs to Firebase.',
+      confirmLabel: 'Backup & Clear Delivered',
+      destructive: true,
+      requirePin: true,
+      verifyPinFn: verifyAdminPin
+    });
+    if (!ok) return;
+    downloadFullBackups();
+    const kept = {};
+    Object.entries(state.washJobs || {}).forEach(([id, j]) => {
+      if (j && normalizeWashStage(j.status) !== 'Delivered') kept[id] = j;
+    });
+    state.washJobs = kept;
+    syncSet('washJobs', kept);
+    recordAudit('WASH_JOB_DELETED', 'BOOKING', 'Cleared Delivered wash jobs after backup');
+    renderWashJobs();
+    showToast('Backup saved & delivered bay jobs cleared.', 'success');
+  });
   document.querySelectorAll('.bay-filter-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.bayFilter = btn.dataset.bayFilter || 'active';
@@ -3241,16 +3335,88 @@ function bindEvents() {
   });
 
   // Bookings & Orders actions
-  document.getElementById('admin-bookings-list')?.addEventListener('click', (e) => {
+  document.getElementById('bkg-search')?.addEventListener('input', (e) => {
+    state.bkgSearch = e.target.value || '';
+    renderBookingsAndOrders();
+  });
+  document.querySelectorAll('.bkg-filter-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.bkgFilter = btn.dataset.bkgFilter || 'all';
+      renderBookingsAndOrders();
+    });
+  });
+
+  async function clearBookingsBatch(scope) {
+    const title = scope === 'daily' ? "Clear Today's Done Bookings?" : 'Clear All Completed Bookings?';
+    const ok = await openConfirmModal({
+      title,
+      message: 'Downloads a backup first, clears matching Ready/Delivered bookings, and updates Firebase immediately.',
+      confirmLabel: 'Backup & Clear',
+      destructive: true,
+      requirePin: true,
+      verifyPinFn: verifyAdminPin
+    });
+    if (!ok) return;
+    downloadFullBackups();
+    const todayCutoff = getPeriodCutoff('today');
+    const kept = {};
+    Object.entries(state.bookings || {}).forEach(([id, b]) => {
+      if (!b) return;
+      const st = normalizeWashStage(b.status);
+      const isDone = st === 'Ready for Pickup' || st === 'Delivered';
+      if (!isDone) {
+        kept[id] = b;
+        return;
+      }
+      if (scope === 'daily' && safeNum(b.createdAt, 0) < todayCutoff && b.date !== getTodayDateKey()) {
+        kept[id] = b;
+      }
+    });
+    state.bookings = kept;
+    syncSet('bookings', kept);
+    recordAudit('BOOKING_DELETED', 'BOOKING', `Executed ${scope} booking clearance`);
+    renderBookingsAndOrders();
+    showToast('Backup saved & cleared completed bookings.', 'success');
+  }
+
+  document.getElementById('clear-daily-bookings-btn')?.addEventListener('click', () => clearBookingsBatch('daily'));
+  document.getElementById('clear-completed-bookings-btn')?.addEventListener('click', () => clearBookingsBatch('all'));
+
+  document.getElementById('clear-completed-orders-btn')?.addEventListener('click', async () => {
+    const ok = await openConfirmModal({
+      title: 'Clear Completed / Cancelled Orders?',
+      message: 'Downloads backup first, keeps all Pending/Packing/Ready spare orders, and syncs to Firebase.',
+      confirmLabel: 'Backup & Clear Orders',
+      destructive: true,
+      requirePin: true,
+      verifyPinFn: verifyAdminPin
+    });
+    if (!ok) return;
+    downloadFullBackups();
+    const kept = {};
+    Object.entries(state.orders || {}).forEach(([id, o]) => {
+      if (o && o.status !== 'Completed' && o.status !== 'Cancelled') kept[id] = o;
+    });
+    state.orders = kept;
+    syncSet('orders', kept);
+    recordAudit('ORDER_DELETED', 'ORDER', 'Cleared Completed/Cancelled spare parts orders');
+    renderBookingsAndOrders();
+    showToast('Completed orders cleared.', 'success');
+  });
+
+  document.getElementById('admin-bookings-list')?.addEventListener('click', async (e) => {
     const startJobBtn = e.target.closest('[data-bkg-start-job]');
     const stageBtn = e.target.closest('[data-bkg-stage]');
     const posBtn = e.target.closest('[data-bkg-pos]');
+    const delBtn = e.target.closest('[data-bkg-del]');
     if (startJobBtn) {
       const b = state.bookings[startJobBtn.dataset.bkgStartJob];
       if (!b) return;
       openWashJobModal({
         bookingId: b.id,
         bookingCode: b.bookingCode,
+        serviceId: (b.serviceIds || [])[0] || '',
+        serviceName: (b.serviceNames || []).join(', '),
         vehicleNumber: b.vehicleNumber,
         carModel: b.vehicleModel,
         vehicleType: b.vehicleType,
@@ -3261,12 +3427,39 @@ function bindEvents() {
       });
     } else if (stageBtn) {
       const [id, nextStage] = stageBtn.dataset.bkgStage.split('::');
-      if (state.bookings[id]) {
-        state.bookings[id].status = nextStage;
+      const b = state.bookings[id];
+      if (b) {
+        b.status = nextStage;
         syncUpdate(`bookings/${id}`, { status: nextStage });
+        Object.values(state.washJobs || {}).forEach((j) => {
+          if (j && (j.bookingId === id || (b.bookingCode && j.bookingCode === b.bookingCode))) {
+            j.status = nextStage;
+            j.stageUpdatedAt = Date.now();
+            syncUpdate(`washJobs/${j.id}`, { status: nextStage, stageUpdatedAt: j.stageUpdatedAt });
+          }
+        });
         renderBookingsAndOrders();
-        showToast(`Booking updated to ${nextStage}`, 'success');
+        renderWashJobs();
+        showToast(`Booking ${b.bookingCode || ''} moved to ${nextStage}`, 'success');
       }
+    } else if (delBtn) {
+      const id = delBtn.dataset.bkgDel;
+      const b = state.bookings[id];
+      if (!b) return;
+      const ok = await openConfirmModal({
+        title: `Delete Booking ${b.bookingCode || ''}?`,
+        message: `Permanently delete booking for ${b.customerName} (${b.vehicleNumber})? Enter Admin PIN to authorize.`,
+        confirmLabel: 'Delete Booking',
+        destructive: true,
+        requirePin: true,
+        verifyPinFn: verifyAdminPin
+      });
+      if (!ok) return;
+      delete state.bookings[id];
+      syncRemove(`bookings/${id}`);
+      recordAudit('BOOKING_DELETED', 'BOOKING', `Deleted booking ${b.bookingCode || id} (${b.vehicleNumber || ''})`);
+      renderBookingsAndOrders();
+      showToast('Booking deleted.', 'warning');
     } else if (posBtn) {
       const b = state.bookings[posBtn.dataset.bkgPos];
       if (!b) return;
@@ -3318,9 +3511,22 @@ function bindEvents() {
     renderBookingsAndOrders();
   });
 
-  document.getElementById('admin-orders-list')?.addEventListener('click', (e) => {
+  document.getElementById('admin-orders-list')?.addEventListener('change', (e) => {
+    const sel = e.target.closest('[data-order-status]');
+    if (!sel) return;
+    const id = sel.dataset.orderStatus;
+    const nextStatus = sel.value || 'Pending Confirmation';
+    if (state.orders[id]) {
+      state.orders[id].status = nextStatus;
+      syncUpdate(`orders/${id}`, { status: nextStatus });
+      renderBookingsAndOrders();
+      showToast(`Order updated to ${nextStatus}`, 'success');
+    }
+  });
+
+  document.getElementById('admin-orders-list')?.addEventListener('click', async (e) => {
     const posBtn = e.target.closest('[data-order-pos]');
-    const doneBtn = e.target.closest('[data-order-done]');
+    const delBtn = e.target.closest('[data-order-del]');
     if (posBtn) {
       const o = state.orders[posBtn.dataset.orderPos];
       if (!o) return;
@@ -3331,13 +3537,24 @@ function bindEvents() {
       });
       switchTab('pos');
       renderPosCart();
-    } else if (doneBtn) {
-      const id = doneBtn.dataset.orderDone;
-      if (state.orders[id]) {
-        state.orders[id].status = 'Completed';
-        syncUpdate(`orders/${id}`, { status: 'Completed' });
-        renderBookingsAndOrders();
-      }
+    } else if (delBtn) {
+      const id = delBtn.dataset.orderDel;
+      const o = state.orders[id];
+      if (!o) return;
+      const ok = await openConfirmModal({
+        title: `Delete Order ${o.orderCode || ''}?`,
+        message: `Remove spare parts order for ${o.customerName}? Enter Admin PIN to authorize.`,
+        confirmLabel: 'Delete Order',
+        destructive: true,
+        requirePin: true,
+        verifyPinFn: verifyAdminPin
+      });
+      if (!ok) return;
+      delete state.orders[id];
+      syncRemove(`orders/${id}`);
+      recordAudit('ORDER_DELETED', 'ORDER', `Deleted spare order ${o.orderCode || id}`);
+      renderBookingsAndOrders();
+      showToast('Order deleted.', 'warning');
     }
   });
 
@@ -3775,6 +3992,24 @@ function bindEvents() {
     showToast('Audit trail JSON downloaded.', 'success');
   });
 
+  document.getElementById('clear-audit-logs-btn')?.addEventListener('click', async () => {
+    const ok = await openConfirmModal({
+      title: 'Clear Audit Log History?',
+      message: 'Downloads JSON backup first, then clears the Admin Audit Log on Firebase. Requires Admin PIN.',
+      confirmLabel: 'Backup & Clear Audit',
+      destructive: true,
+      requirePin: true,
+      verifyPinFn: verifyAdminPin
+    });
+    if (!ok) return;
+    downloadTextFile(`pushpa-audit-trail-${getTodayDateKey()}.json`, JSON.stringify(getMergedAuditEntries(), null, 2), 'application/json');
+    safeStorage.remove('pcg_audit_log_v1');
+    state.auditLogs = {};
+    syncSet('auditLogs', {});
+    renderAuditInspector();
+    showToast('Audit log backed up and cleared.', 'warning');
+  });
+
   // Stock & Suppliers
   document.getElementById('open-stock-in-btn')?.addEventListener('click', () => openStockMovementModal('IN'));
   document.getElementById('open-stock-out-btn')?.addEventListener('click', () => openStockMovementModal('OUT'));
@@ -3958,6 +4193,31 @@ function bindEvents() {
     }
   });
 
+  document.getElementById('clear-daily-expenses-btn')?.addEventListener('click', async () => {
+    const ok = await openConfirmModal({
+      title: "Clear Today's Expenses?",
+      message: 'Downloads a backup first, clears expenses logged today, and syncs cleanly to Firebase.',
+      confirmLabel: "Backup & Clear Today's",
+      destructive: true,
+      requirePin: true,
+      verifyPinFn: verifyAdminPin
+    });
+    if (!ok) return;
+    downloadFullBackups();
+    const todayKey = getTodayDateKey();
+    const todayCutoff = getPeriodCutoff('today');
+    const kept = {};
+    Object.entries(state.expenses || {}).forEach(([id, ex]) => {
+      if (ex && ex.date !== todayKey && safeNum(ex.timestamp, 0) < todayCutoff) kept[id] = ex;
+    });
+    state.expenses = kept;
+    syncSet('expenses', kept);
+    recordAudit('EXPENSE_DELETED', 'EXPENSE', "Cleared today's shop expenses after backup");
+    renderExpensesSection();
+    if (state.activeTab === 'analytics') renderAnalytics();
+    showToast("Today's expenses cleared.", 'warning');
+  });
+
   // Daily Shop Expenses
   document.getElementById('expense-form')?.addEventListener('submit', (e) => {
     e.preventDefault();
@@ -4056,7 +4316,27 @@ function bindEvents() {
     showToast('Shop settings saved and synced.', 'success');
   });
 
-  // Firebase Cloud Auth Form
+  // Firebase Cloud Auth Form & 1-Tap Anonymous Auth
+  document.getElementById('fb-auth-anon-btn')?.addEventListener('click', async () => {
+    const anonBtn = document.getElementById('fb-auth-anon-btn');
+    if (anonBtn) {
+      anonBtn.disabled = true;
+      anonBtn.textContent = 'Connecting...';
+    }
+    try {
+      await authSignInAnonymous();
+      recordAudit('AUTH_SIGNIN', 'SECURITY', 'Firebase Cloud Anonymous Auth connected');
+      showToast('Connected to Firebase Cloud Sync!', 'success');
+    } catch (err) {
+      showToast(`Enable "Anonymous" in Firebase Console -> Authentication -> Sign-in method first (${err?.code || 'auth error'})`, 'error');
+    } finally {
+      if (anonBtn) {
+        anonBtn.disabled = false;
+        anonBtn.textContent = '⚡ 1-Tap Quick Connect (No Email/Password Needed)';
+      }
+    }
+  });
+
   document.getElementById('fb-auth-form')?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const email = document.getElementById('fb-auth-email')?.value.trim() || '';
@@ -4093,7 +4373,7 @@ function bindEvents() {
 
 // ---------------- SUBSCRIPTIONS ----------------
 function initSubscriptions() {
-  subscribeConnectionStatus(({ online, syncing, backend, firebaseBlocked, authEmail, pendingWrites }) => {
+  subscribeConnectionStatus(({ online, syncing, backend, firebaseBlocked, authEmail, authUid, pendingWrites }) => {
     const authBadge = document.getElementById('fb-auth-status-badge');
     const signOutBtn = document.getElementById('fb-auth-signout-btn');
     if (authBadge) {
@@ -4101,8 +4381,12 @@ function initSubscriptions() {
         authBadge.textContent = `Signed In: ${authEmail}`;
         authBadge.className = 'px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold';
         signOutBtn?.classList.remove('hidden');
+      } else if (authUid) {
+        authBadge.textContent = 'Cloud Connected (Anonymous Auth)';
+        authBadge.className = 'px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold';
+        signOutBtn?.classList.remove('hidden');
       } else if (firebaseBlocked) {
-        authBadge.textContent = 'Cloud Blocked by Rules — Sign In Below';
+        authBadge.textContent = 'Cloud Blocked by Rules — Enable Anonymous Auth or Sign In';
         authBadge.className = 'px-3 py-1 rounded-full bg-red-100 text-red-800 text-xs font-bold';
         signOutBtn?.classList.add('hidden');
       } else {
