@@ -11,7 +11,7 @@ import {
   remove,
   runTransaction
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
-import { safeStorage, generateCode } from "./utils.js";
+import { safeStorage, generateCode } from "./utils.js?v=20261215c";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDbaJtPbbT_D9TvlOWNYbtL5TfZWSOCMvg",

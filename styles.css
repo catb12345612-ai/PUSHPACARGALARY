@@ -56,7 +56,7 @@ body {
   overflow-x: hidden;
 }
 
-.hidden {
+.hidden:not(.sm\:inline):not(.sm\:block):not(.sm\:flex):not(.md\:inline):not(.md\:block):not(.md\:flex):not(.lg\:inline):not(.lg\:block):not(.lg\:flex):not(.xl\:inline-flex):not(.xl\:flex) {
   display: none !important;
 }
 

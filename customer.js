@@ -1,6 +1,6 @@
 // Pushpa Car Gallery - Customer Storefront, Real-Time Slot Booker, Spares Cart & Live Wash Tracker
-import { subscribeNode, syncPushWithId, isBackendAvailable } from './firebase-config.js';
-import { DEFAULT_SERVICES, DEFAULT_INVENTORY, DEFAULT_OFFERS, DEFAULT_WASH_JOBS, DEFAULT_SITE_MEDIA, DEFAULT_REVIEWS } from './seed-data.js';
+import { subscribeNode, syncPushWithId, isBackendAvailable } from './firebase-config.js?v=20261215c';
+import { DEFAULT_SERVICES, DEFAULT_INVENTORY, DEFAULT_OFFERS, DEFAULT_WASH_JOBS, DEFAULT_SITE_MEDIA, DEFAULT_REVIEWS } from './seed-data.js?v=20261215c';
 import {
   SHOP_INFO,
   PART_CATEGORIES,
@@ -28,7 +28,7 @@ import {
   copyAndOpenGoogleReview,
   instantRandomGoogleReview,
   showToast
-} from './utils.js';
+} from './utils.js?v=20261215c';
 
 const state = {
   services: { ...DEFAULT_SERVICES },
