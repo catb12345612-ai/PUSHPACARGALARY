@@ -12,12 +12,12 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
-  <link rel="stylesheet" href="styles.css?v=20261215e" />
+  <link rel="stylesheet" href="styles.css?v=20261215g" />
 </head>
 <body class="owner-console selection:bg-amber-200 selection:text-slate-900">
   <!-- Admin PIN Gate Overlay -->
-  <div id="pin-gate-overlay" class="fixed inset-0 z-[90] flex items-center justify-center p-4 bg-slate-950/95 backdrop-blur-md">
-    <div class="w-full max-w-md rounded-3xl bg-white border border-slate-200 p-7 sm:p-8 shadow-2xl text-slate-900">
+  <div id="pin-gate-overlay" class="fixed inset-0 z-[90] flex items-center justify-center p-4 bg-[#141b29]/92 backdrop-blur-md">
+    <div class="w-full max-w-md rounded-3xl neu-light p-7 sm:p-8 text-slate-900">
       <div class="flex items-center gap-3.5">
         <img id="gate-logo-img" src="pushpacarlogo.jpg" alt="Pushpa Car Gallery" class="w-14 h-14 rounded-2xl object-cover border border-slate-200" />
         <div>
@@ -263,7 +263,8 @@
               <button type="button" class="bay-filter-btn px-3 py-1.5 rounded-lg font-semibold" data-bay-filter="Ready for Pickup">Ready</button>
               <button type="button" class="bay-filter-btn px-3 py-1.5 rounded-lg font-semibold" data-bay-filter="Delivered">Delivered</button>
             </div>
-            <button id="clear-delivered-jobs-btn" type="button" class="px-3 py-2 rounded-xl border border-red-200 bg-red-50 text-red-700 text-xs font-bold hover:bg-red-100">Clear Delivered / Today</button>
+            <button id="clear-delivered-jobs-btn" type="button" class="px-3 py-2 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 text-xs font-bold hover:bg-amber-100">Clear Delivered</button>
+            <button id="clear-all-jobs-btn" type="button" class="px-3 py-2 rounded-xl border border-red-200 bg-red-50 text-red-700 text-xs font-bold hover:bg-red-100">Clear All / Today's Bays</button>
             <button id="add-wash-job-btn" type="button" class="px-4 py-2 rounded-xl bg-emerald-700 text-white text-xs font-bold hover:bg-emerald-800 shadow">+ Log Car In Bay</button>
           </div>
         </div>
@@ -283,6 +284,7 @@
               </div>
               <div class="flex flex-wrap items-center gap-2 text-xs">
                 <button id="clear-daily-bookings-btn" type="button" class="px-3 py-1.5 rounded-xl bg-amber-100 text-amber-900 font-bold hover:bg-amber-200">Clear Today's Done</button>
+                <button id="clear-all-today-bookings-btn" type="button" class="px-3 py-1.5 rounded-xl border border-red-200 bg-red-50 text-red-700 font-bold hover:bg-red-100">Clear All Today's</button>
                 <button id="clear-completed-bookings-btn" type="button" class="px-3 py-1.5 rounded-xl border border-red-200 bg-red-50 text-red-700 font-bold hover:bg-red-100">Clear Completed</button>
               </div>
             </div>
@@ -605,6 +607,19 @@
           </div>
         </div>
 
+        <div class="pos-surface rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p class="text-xs font-bold text-slate-900">Daily Dashboard Quick Data Clearance &amp; Testing JSON</p>
+            <p class="text-[11px] text-slate-500">Clear today's wash jobs, bookings &amp; bills directly here (auto-downloads backup first), or import a Testing / Backup JSON.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <button id="ana-clear-today-btn" type="button" class="px-3 py-2 rounded-xl bg-amber-700 text-white font-bold hover:bg-amber-800">Clear Today's Data</button>
+            <button id="ana-clear-wash-bookings-btn" type="button" class="px-3 py-2 rounded-xl border border-red-200 bg-red-50 text-red-700 font-bold hover:bg-red-100">Clear Wash &amp; Bookings</button>
+            <button id="ana-clear-all-ops-btn" type="button" class="px-3 py-2 rounded-xl bg-red-700 text-white font-bold hover:bg-red-800">Clear All Operational Data</button>
+            <button id="ana-import-json-btn" type="button" class="px-3 py-2 rounded-xl bg-slate-900 text-white font-bold hover:bg-slate-800">Import / Testing JSON</button>
+          </div>
+        </div>
+
         <div id="ana-kpi-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4"></div>
         <div id="ana-rollup-strip" class="grid md:grid-cols-3 gap-4"></div>
 
@@ -643,6 +658,7 @@
             <button id="export-xlsx-btn" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-700 text-white text-xs font-bold hover:bg-emerald-800">Export Bills .xlsx</button>
             <button id="export-csv-btn" type="button" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold">Export CSV</button>
             <button id="export-json-btn" type="button" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold">Backup JSON</button>
+            <button id="import-json-btn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800">Import JSON</button>
             <button id="clear-daily-bills-btn" type="button" class="px-3.5 py-2 rounded-xl bg-amber-700 text-white text-xs font-bold hover:bg-amber-800">Daily Clearance</button>
             <button id="clear-bills-btn" type="button" class="px-3.5 py-2 rounded-xl bg-red-700 text-white text-xs font-bold hover:bg-red-800">Monthly Clearance</button>
           </div>
@@ -722,7 +738,10 @@
               <input id="set-new-pin" type="password" inputmode="numeric" maxlength="12" placeholder="4-12 digits" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white" />
             </div>
           </div>
-          <button type="submit" class="px-6 py-2.5 rounded-xl bg-emerald-700 text-white text-sm font-bold hover:bg-emerald-800">Save Shop Settings</button>
+        <div class="flex flex-wrap items-center gap-3">
+          <button type="submit" class="px-6 py-2.5 rounded-xl bg-emerald-700 text-white text-sm font-bold hover:bg-emerald-800 neu-btn-light">Save Shop Settings</button>
+          <button id="factory-reset-shop-btn" type="button" class="px-5 py-2.5 rounded-xl bg-red-700 text-white text-sm font-bold hover:bg-red-800 neu-btn-light">Start Clean / Reset Activity Data</button>
+        </div>
         </form>
 
         <!-- Firebase Cloud Authentication & Rules Status -->
@@ -736,22 +755,36 @@
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
-            <button id="fb-auth-anon-btn" type="button" class="px-4 py-2.5 rounded-xl bg-emerald-700 text-white text-xs font-bold hover:bg-emerald-800">⚡ 1-Tap Quick Connect (No Email/Password Needed)</button>
+            <button id="fb-test-sync-btn" type="button" class="px-4 py-2.5 rounded-xl bg-amber-600 text-white text-xs font-bold hover:bg-amber-700">✓ Test Cloud Sync (No Sign-In)</button>
+            <button id="fb-auth-anon-btn" type="button" class="px-4 py-2.5 rounded-xl bg-emerald-700 text-white text-xs font-bold hover:bg-emerald-800">⚡ 1-Tap Quick Connect (Optional)</button>
             <button id="fb-auth-signout-btn" type="button" class="hidden px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-50">Sign Out Cloud</button>
           </div>
 
-          <form id="fb-auth-form" class="grid sm:grid-cols-3 gap-3 text-xs pt-2 border-t border-slate-200">
-            <input id="fb-auth-email" type="email" autocomplete="username" placeholder="Optional: Admin Firebase Email" class="px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white" />
-            <input id="fb-auth-password" type="password" autocomplete="current-password" placeholder="Optional: Firebase Password" class="px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white" />
-            <button id="fb-auth-signin-btn" type="submit" class="px-4 py-2.5 rounded-xl bg-slate-900 text-white font-bold hover:bg-slate-800">Sign In with Email</button>
+          <form id="fb-auth-form" class="grid sm:grid-cols-12 gap-2.5 text-xs pt-2 border-t border-slate-200">
+            <input id="fb-auth-email" type="email" autocomplete="username" placeholder="Admin Firebase Email" class="sm:col-span-4 px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white" />
+            <input id="fb-auth-password" type="password" autocomplete="current-password" placeholder="Password (min 6 chars, not 4-digit PIN)" class="sm:col-span-4 px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white" />
+            <button id="fb-auth-signin-btn" type="submit" class="sm:col-span-2 px-3 py-2.5 rounded-xl bg-slate-900 text-white font-bold hover:bg-slate-800">Sign In</button>
+            <button id="fb-auth-signup-btn" type="button" class="sm:col-span-2 px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 font-bold hover:bg-slate-50">Create Account</button>
           </form>
 
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-800 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <p class="font-bold text-slate-900">Testing Mode Rules JSON &amp; Import Data (If Email/Anonymous Auth Isn't Set Up)</p>
+              <div class="flex flex-wrap gap-2">
+                <button id="copy-testing-rules-btn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white font-bold hover:bg-slate-800">Copy Testing Rules JSON</button>
+                <button id="settings-import-json-btn" type="button" class="px-3 py-1.5 rounded-lg bg-amber-600 text-white font-bold hover:bg-amber-700">Open Import / Testing JSON</button>
+              </div>
+            </div>
+            <p class="text-[11px] text-slate-600">For quick testing without Email/Password login, open <strong>Firebase Console → Realtime Database → Rules</strong>, paste this Testing Rules JSON, and click <strong>Publish</strong>:</p>
+            <pre id="testing-rules-preview" class="p-2.5 rounded-lg bg-slate-900 text-emerald-300 font-mono text-[11px] overflow-x-auto">{ "rules": { ".read": true, ".write": true } }</pre>
+          </div>
+
           <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950 space-y-1.5">
-            <p class="font-bold">Easiest Firebase Console Setup (Zero Email/Password Required):</p>
+            <p class="font-bold">Easiest Firebase Console Setup:</p>
             <ol class="list-decimal pl-4 space-y-0.5">
-              <li>Open <strong>Firebase Console → Authentication → Sign-in method</strong> → click <strong>Add new provider → Anonymous → Enable → Save</strong>.</li>
-              <li>Once Anonymous is enabled, unlocking with PIN <code class="font-mono">8319</code> (or clicking the green Quick Connect button above) connects cloud sync automatically!</li>
-              <li><strong>Daily / Manual Cleanup in Firebase Console:</strong> Open <strong>Realtime Database → Data</strong>, hover any node (<code class="font-mono">bills</code>, <code class="font-mono">bookings</code>, <code class="font-mono">orders</code>, <code class="font-mono">washJobs</code>) and click the red <strong>×</strong>, OR use the built-in <strong>Clear Today / Clear Completed</strong> buttons inside every tab here (which auto-download backups first!).</li>
+              <li><strong>Option A (Anonymous Auth):</strong> Firebase Console → <strong>Authentication → Sign-in method</strong> → <strong>Add new provider → Anonymous → Enable → Save</strong>.</li>
+              <li><strong>Option B (Email Auth):</strong> Enable <strong>Email/Password</strong> in Sign-in method, then enter your email &amp; a <strong>6+ character password</strong> above and click <strong>Create Account</strong> (4-digit PIN <code class="font-mono">8319</code> is too short for Firebase Email Auth).</li>
+              <li><strong>Option C (Testing Rules JSON):</strong> Paste <code class="font-mono">{ "rules": { ".read": true, ".write": true } }</code> in <strong>Realtime Database → Rules</strong> for open testing, and use <strong>Import / Testing JSON</strong> in the app to load or clear data.</li>
             </ol>
           </div>
         </div>
@@ -762,7 +795,7 @@
 
   <!-- Live Receipt Preview Modal -->
   <div id="receipt-preview-modal" class="fixed inset-0 z-[80] hidden flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm" role="dialog" aria-modal="true">
-    <div class="w-full max-w-2xl max-h-[90vh] rounded-3xl bg-white border border-slate-200 shadow-2xl flex flex-col overflow-hidden">
+    <div class="w-full max-w-2xl max-h-[90vh] rounded-3xl neu-light flex flex-col overflow-hidden">
       <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
         <h3 class="font-display text-2xl font-bold text-slate-900">Receipt &amp; Print Preview</h3>
         <div class="flex items-center gap-2">
@@ -785,9 +818,60 @@
     </div>
   </div>
 
+  <!-- Import JSON & Testing Data Modal -->
+  <div id="json-import-modal" class="fixed inset-0 z-[88] hidden flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm" role="dialog" aria-modal="true">
+    <div class="w-full max-w-2xl max-h-[92vh] rounded-3xl bg-white border border-slate-200 shadow-2xl flex flex-col overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-3">
+        <div>
+          <h3 class="font-display text-2xl font-bold text-slate-900">Import JSON &amp; Testing Data Studio</h3>
+          <p class="text-xs text-slate-500">Upload a backup/Firebase JSON, load Testing JSON, or clear operational nodes in 1 click.</p>
+        </div>
+        <button id="close-json-import-modal" type="button" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-semibold hover:bg-slate-50">Close</button>
+      </div>
+      <div class="p-6 space-y-4 overflow-y-auto text-xs atelier-scroll">
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="px-3.5 py-2 rounded-xl bg-slate-900 text-white font-bold cursor-pointer hover:bg-slate-800">
+            Choose .json File
+            <input id="json-import-file" type="file" accept=".json,application/json" class="hidden" />
+          </label>
+          <button id="json-preset-testing-btn" type="button" class="px-3 py-2 rounded-xl bg-amber-100 text-amber-900 font-bold hover:bg-amber-200">Load Testing Sample JSON</button>
+          <button id="json-preset-empty-ops-btn" type="button" class="px-3 py-2 rounded-xl border border-red-200 bg-red-50 text-red-700 font-bold hover:bg-red-100">Load Clear-All Operational JSON</button>
+          <button id="json-preset-current-btn" type="button" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 font-semibold hover:bg-slate-50">Load Current Live Data</button>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <div>
+            <label for="json-import-mode" class="block font-semibold text-slate-700 mb-1">Import Mode</label>
+            <select id="json-import-mode" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs font-semibold">
+              <option value="replace">Replace Matching Nodes (Exact Sync / Supports Clearing {})</option>
+              <option value="merge">Merge Records Into Existing Nodes</option>
+            </select>
+          </div>
+          <label class="flex items-center gap-2 self-end pb-2 cursor-pointer select-none font-semibold text-slate-700">
+            <input id="json-import-autobackup" type="checkbox" checked class="rounded border-slate-300 text-amber-600" />
+            <span>Download safety backup before applying</span>
+          </label>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label for="json-import-text" class="font-semibold text-slate-700">JSON Payload Preview / Editor</label>
+            <span id="json-import-summary" class="text-[11px] font-semibold text-slate-500">Paste or upload JSON to preview</span>
+          </div>
+          <textarea id="json-import-text" rows="11" spellcheck="false" placeholder='{ "washJobs": {}, "bookings": {} }' class="w-full p-3 rounded-xl border border-slate-300 bg-slate-950 text-emerald-300 font-mono text-[11px] leading-relaxed focus:border-amber-500 focus:outline-none"></textarea>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-slate-200">
+          <button id="json-import-download-btn" type="button" class="px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white font-semibold hover:bg-slate-50">Download Editor JSON</button>
+          <button id="json-import-apply-btn" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-700 text-white font-bold hover:bg-emerald-800 shadow">Apply &amp; Sync JSON</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Print Stage (Shown ONLY in @media print) -->
   <div id="print-stage"></div>
 
-  <script type="module" src="admin.js?v=20261215e"></script>
+  <script type="module" src="admin.js?v=20261215g"></script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 // Pushpa Car Gallery - Default Khammam Catalog, Suppliers, Settings & Sample Activity
-import { SHOP_INFO, sha256Hex, getTodayDateKey } from './utils.js?v=20261215e';
+import { SHOP_INFO, sha256Hex, getTodayDateKey } from './utils.js?v=20261215g';
 
 export const DEFAULT_SERVICES = {
   srv_foam_wash: {

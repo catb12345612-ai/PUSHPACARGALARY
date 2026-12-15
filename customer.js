@@ -1,6 +1,6 @@
 // Pushpa Car Gallery - Customer Storefront, Real-Time Slot Booker, Spares Cart & Live Wash Tracker
-import { subscribeNode, syncPushWithId, isBackendAvailable } from './firebase-config.js?v=20261215e';
-import { DEFAULT_SERVICES, DEFAULT_INVENTORY, DEFAULT_OFFERS, DEFAULT_WASH_JOBS, DEFAULT_SITE_MEDIA, DEFAULT_REVIEWS } from './seed-data.js?v=20261215e';
+import { subscribeNode, syncPushWithId, isBackendAvailable } from './firebase-config.js?v=20261215g';
+import { DEFAULT_SERVICES, DEFAULT_INVENTORY, DEFAULT_OFFERS, DEFAULT_WASH_JOBS, DEFAULT_SITE_MEDIA, DEFAULT_REVIEWS } from './seed-data.js?v=20261215g';
 import {
   SHOP_INFO,
   PART_CATEGORIES,
@@ -28,13 +28,13 @@ import {
   copyAndOpenGoogleReview,
   instantRandomGoogleReview,
   showToast
-} from './utils.js?v=20261215e';
+} from './utils.js?v=20261215g';
 
 const state = {
   services: { ...DEFAULT_SERVICES },
   inventory: { ...DEFAULT_INVENTORY },
   offers: { ...DEFAULT_OFFERS },
-  washJobs: { ...DEFAULT_WASH_JOBS },
+  washJobs: {},
   bookings: {},
   slotLocks: {},
   orders: {},
@@ -361,7 +361,7 @@ function renderServices() {
           const imgSrc = sanitizeUrl(srv.image, 'assets/service-ceramic.jpg');
 
           return `
-            <article class="tilt-card shimmer-ring rounded-3xl overflow-hidden bg-[#09090C] flex flex-col">
+            <article class="tilt-card shimmer-ring neu-dark rounded-3xl overflow-hidden flex flex-col">
               <div class="relative h-48 overflow-hidden bg-[#17171D]">
                 <img src="${esc(imgSrc)}" alt="${esc(srv.name)}" data-fallback-img="pushpacarlogo.jpg" class="w-full h-full object-cover" loading="lazy" />
                 <div class="absolute inset-0 bg-gradient-to-t from-[#09090C] via-transparent to-transparent"></div>
@@ -569,7 +569,7 @@ function renderPartsCatalog() {
       const strikePrice = Math.max(mrp, pricing.savings > 0 ? baseSell : 0);
 
       return `
-        <article class="tilt-card shimmer-ring rounded-3xl overflow-hidden bg-[#09090C] flex flex-col">
+        <article class="tilt-card shimmer-ring neu-dark rounded-3xl overflow-hidden flex flex-col">
           <div class="relative h-44 bg-[#17171D] overflow-hidden">
             <img src="${esc(imgSrc)}" alt="${esc(item.name)}" data-fallback-img="pushpacarlogo.jpg" class="w-full h-full object-cover" loading="lazy" />
             <div class="absolute inset-0 bg-gradient-to-t from-[#09090C] via-transparent to-transparent"></div>
@@ -735,7 +735,7 @@ function renderTrackerResults(queryText) {
 
   if (matchingJobs.length === 0 && matchingBookings.length === 0 && matchingOrders.length === 0) {
     els.trackerResults.innerHTML =
-      '<div class="p-6 rounded-3xl bg-[#111116] border border-white/10 text-center text-sm text-[#9CA3AF]">No active wash job, booking, or spare parts order found for that vehicle number, code, or phone.</div>';
+      '<div class="p-6 rounded-3xl neu-dark text-center text-sm text-[#9CA3AF]">No active wash job, booking, or spare parts order found for that vehicle number, code, or phone.</div>';
     return;
   }
 
@@ -746,7 +746,7 @@ function renderTrackerResults(queryText) {
       const stageIndex = Math.max(0, WASH_STAGES.indexOf(normalized));
       const timing = getTimingReadout(j.startedAt, j.estMins, normalized);
       return `
-        <div class="p-6 rounded-3xl bg-[#111116] border border-[#D98B2B]/40 space-y-5" data-live-job-id="${esc(j.id)}">
+        <div class="p-6 rounded-3xl neu-dark border border-[#D98B2B]/40 space-y-5" data-live-job-id="${esc(j.id)}">
           <div class="flex flex-wrap items-start justify-between gap-3">
             <div>
               <div class="flex flex-wrap items-center gap-2">
@@ -821,7 +821,7 @@ function renderTrackerResults(queryText) {
       const normalized = normalizeWashStage(b.status);
       const stageIndex = Math.max(0, WASH_STAGES.indexOf(normalized));
       return `
-        <div class="p-6 rounded-3xl bg-[#111116] border border-[#D98B2B]/35 space-y-5">
+        <div class="p-6 rounded-3xl neu-dark border border-[#D98B2B]/35 space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
               <span class="text-xs font-semibold text-[#F0B254]">${esc(b.bookingCode)}</span>
@@ -854,7 +854,7 @@ function renderTrackerResults(queryText) {
   const orderCards = matchingOrders
     .map((o) => {
       return `
-        <div class="p-6 rounded-3xl bg-[#111116] border border-white/15 flex flex-wrap items-center justify-between gap-4">
+        <div class="p-6 rounded-3xl neu-dark flex flex-wrap items-center justify-between gap-4">
           <div>
             <span class="text-xs font-semibold text-[#F0B254]">Parts Order ${esc(o.orderCode)}</span>
             <h3 class="font-display text-2xl font-semibold text-white">${esc(o.customerName)}</h3>
@@ -1542,7 +1542,7 @@ function initSubscriptions() {
       renderPartsCatalog();
       renderCart();
     },
-    DEFAULT_OFFERS
+    {}
   );
 
   subscribeNode(
@@ -1551,7 +1551,7 @@ function initSubscriptions() {
       state.washJobs = data && Object.keys(data).length > 0 ? data : {};
       if (els.trackerQuery?.value) renderTrackerResults(els.trackerQuery.value);
     },
-    DEFAULT_WASH_JOBS
+    {}
   );
 
   subscribeNode('bookings', (data) => {

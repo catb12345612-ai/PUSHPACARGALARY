@@ -2,16 +2,21 @@
 import {
   subscribeNode,
   subscribeConnectionStatus,
+  subscribeWriteBlocked,
   isBackendAvailable,
+  isFirebaseBlocked,
   syncSet,
   syncUpdate,
   syncPushWithId,
   syncRemove,
   syncAudit,
   authSignIn,
+  authCreateAccount,
   authSignInAnonymous,
-  authSignOut
-} from './firebase-config.js?v=20261215e';
+  authSignOut,
+  testFirebaseWrite,
+  formatFirebaseAuthError
+} from './firebase-config.js?v=20261215g';
 import {
   DEFAULT_SERVICES,
   DEFAULT_INVENTORY,
@@ -21,7 +26,7 @@ import {
   DEFAULT_SITE_MEDIA,
   DEFAULT_REVIEWS,
   buildSeedPayload
-} from './seed-data.js?v=20261215e';
+} from './seed-data.js?v=20261215g';
 import {
   SHOP_INFO,
   PART_CATEGORIES,
@@ -57,7 +62,7 @@ import {
   showToast,
   openConfirmModal,
   downloadTextFile
-} from './utils.js?v=20261215e';
+} from './utils.js?v=20261215g';
 
 const LOCKOUT_STORAGE_KEY = 'pcg_admin_lockout_v1';
 const CRITICAL_AUDIT_ACTIONS = new Set([
@@ -74,6 +79,7 @@ const CRITICAL_AUDIT_ACTIONS = new Set([
   'STOCK_VOID_RESTORE',
   'BILLS_CLEARED',
   'DATA_CLEARANCE',
+  'JSON_IMPORTED',
   'PART_DELETED',
   'SERVICE_DELETED',
   'OFFER_DELETED',
@@ -256,7 +262,7 @@ function unlockWorkspace() {
   document.getElementById('pin-gate-error')?.classList.add('hidden');
   resetInactivityTimer();
   recordAudit('ADMIN_UNLOCK', 'SECURITY', 'Executive workspace unlocked');
-  authSignInAnonymous().catch(() => {});
+  testFirebaseWrite().catch(() => {});
   renderAll();
 }
 
@@ -2188,32 +2194,506 @@ function exportWorkbookXlsx({ includeBills = true, includeInventory = true, file
   return false;
 }
 
+function buildBackupObject() {
+  return {
+    exportedAt: new Date().toISOString(),
+    services: state.services,
+    inventory: state.inventory,
+    offers: state.offers,
+    washJobs: state.washJobs,
+    bookings: state.bookings,
+    slotLocks: state.slotLocks,
+    orders: state.orders,
+    bills: state.bills,
+    expenses: state.expenses,
+    stockLogs: state.stockLogs,
+    suppliers: state.suppliers,
+    siteMedia: state.siteMedia,
+    reviews: state.reviews,
+    auditLogs: state.auditLogs
+  };
+}
+
 function downloadFullBackups() {
   const stamp = getTodayDateKey();
   exportWorkbookXlsx({ includeBills: true, includeInventory: true, filenamePrefix: 'pushpa-car-gallery-full-backup' });
   downloadTextFile(
     `pushpa-car-gallery-backup-${stamp}.json`,
-    JSON.stringify(
+    JSON.stringify(buildBackupObject(), null, 2),
+    'application/json'
+  );
+}
+
+const IMPORTABLE_NODES = [
+  'services',
+  'inventory',
+  'offers',
+  'washJobs',
+  'bookings',
+  'slotLocks',
+  'orders',
+  'bills',
+  'expenses',
+  'stockLogs',
+  'suppliers',
+  'siteMedia',
+  'reviews',
+  'auditLogs',
+  'settings'
+];
+
+function buildNormalizedWashJob(job, patch = {}) {
+  const merged = { ...(job || {}), ...(patch || {}) };
+  const veh = String(merged.vehicleNumber || 'TS04XX0000').trim().toUpperCase();
+  const phoneStr = String(merged.phone || '9848088319').trim();
+  return {
+    ...merged,
+    id: merged.id || generateCode('JOB'),
+    jobCode: merged.jobCode || generateCode('JOB'),
+    vehicleNumber: veh.length >= 3 ? veh : `${veh}000`.slice(0, 4),
+    customerName: String(merged.customerName || 'Walk-In Guest').trim() || 'Walk-In Guest',
+    phone: phoneStr,
+    serviceName: String(merged.serviceName || 'Foam Wash').trim() || 'Foam Wash',
+    bay: String(merged.bay || 'Bay 1').trim() || 'Bay 1',
+    status: normalizeWashStage(merged.status || 'Queued'),
+    estMins: Math.min(2880, Math.max(10, safeNum(merged.estMins, 45))),
+    startedAt: safeNum(merged.startedAt, Date.now()),
+    stageUpdatedAt: safeNum(merged.stageUpdatedAt, Date.now()),
+    totalEstimate: Math.max(0, safeNum(merged.totalEstimate, 0))
+  };
+}
+
+function buildNormalizedBooking(b, patch = {}) {
+  const merged = { ...(b || {}), ...(patch || {}) };
+  let custName = String(merged.customerName || 'Guest').trim();
+  if (custName.length < 2) custName = `${custName} Guest`.trim();
+  let phone = String(merged.phone || '9848088319').trim();
+  if (phone.length < 10) phone = '9848088319';
+  let veh = String(merged.vehicleNumber || 'TS04XX0000').trim().toUpperCase();
+  if (veh.length < 3) veh = 'TS04XX0000';
+  return {
+    ...merged,
+    id: merged.id || generateCode('BKG'),
+    bookingCode: merged.bookingCode || generateCode('PCG'),
+    customerName: custName.slice(0, 120),
+    phone: phone.slice(0, 20),
+    vehicleNumber: veh.slice(0, 32),
+    vehicleType: merged.vehicleType || 'SUV',
+    date: merged.date || getTodayDateKey(),
+    timeSlot: merged.timeSlot || '10:00',
+    status: normalizeWashStage(merged.status || 'Queued'),
+    totalEstimate: Math.max(0, safeNum(merged.totalEstimate, 0)),
+    createdAt: safeNum(merged.createdAt, Date.now())
+  };
+}
+
+function didCloudWriteBlock(results) {
+  return Array.isArray(results) && results.some((r) => r && r.blocked);
+}
+
+async function clearDailyOrOpsScope(scope) {
+  const configs = {
+    today_all: {
+      title: "Clear Today's Dashboard Data?",
+      message:
+        "Auto-downloads a full Excel + JSON backup, then clears today's Wash Jobs, today's Bookings, today's Settled Bills (unpaid Khata preserved), today's Completed Orders, and today's Expenses.",
+      confirmLabel: "Backup & Clear Today's",
+      toastOk: "Today's wash jobs, bookings, settled bills & expenses cleared."
+    },
+    wash_and_bookings: {
+      title: 'Clear All Wash Jobs & Bookings?',
+      message:
+        'Auto-downloads a full backup first, then clears ALL Live Service Bay Wash Jobs (including Foam Wash / Active) and ALL Bookings.',
+      confirmLabel: 'Backup & Clear Wash + Bookings',
+      toastOk: 'All Wash Jobs & Bookings cleared.'
+    },
+    all_ops: {
+      title: 'Clear All Operational / Test Data?',
+      message:
+        'Auto-downloads a full backup first, then clears ALL Wash Jobs, Bookings, Orders, Settled Bills (unpaid Khata preserved), Expenses, Stock Logs, and Audit Logs. Services, Spare Parts, Offers & Settings are kept.',
+      confirmLabel: 'Backup & Clear Operational Data',
+      toastOk: 'All operational & test data cleared (Catalog & Settings kept).'
+    }
+  };
+  const cfg = configs[scope];
+  if (!cfg) return;
+
+  const ok = await openConfirmModal({
+    title: cfg.title,
+    message: cfg.message,
+    confirmLabel: cfg.confirmLabel,
+    destructive: true,
+    requirePin: true,
+    verifyPinFn: verifyAdminPin
+  });
+  if (!ok) return;
+
+  downloadFullBackups();
+  const todayCutoff = getPeriodCutoff('today');
+  const todayKey = getTodayDateKey();
+  const syncTasks = [];
+
+  if (scope === 'today_all') {
+    const keptJobs = {};
+    Object.entries(state.washJobs || {}).forEach(([id, j]) => {
+      if (j && safeNum(j.startedAt, 0) < todayCutoff) keptJobs[id] = j;
+    });
+    state.washJobs = keptJobs;
+    syncTasks.push(syncSet('washJobs', keptJobs));
+
+    const keptBookings = {};
+    Object.entries(state.bookings || {}).forEach(([id, b]) => {
+      if (b && safeNum(b.createdAt, 0) < todayCutoff && b.date !== todayKey) keptBookings[id] = b;
+    });
+    state.bookings = keptBookings;
+    syncTasks.push(syncSet('bookings', keptBookings));
+
+    const keptBills = {};
+    Object.entries(state.bills || {}).forEach(([id, b]) => {
+      if (!b) return;
+      const isUnpaidKhata = !b.voided && b.paymentMode === 'Pending/Khata' && !b.khataSettled;
+      if (isUnpaidKhata || safeNum(b.timestamp, 0) < todayCutoff) keptBills[id] = b;
+    });
+    state.bills = keptBills;
+    syncTasks.push(syncSet('bills', keptBills));
+
+    const keptOrders = {};
+    Object.entries(state.orders || {}).forEach(([id, o]) => {
+      if (!o) return;
+      const isToday = safeNum(o.createdAt, 0) >= todayCutoff;
+      if (!isToday || (o.status !== 'Completed' && o.status !== 'Cancelled')) keptOrders[id] = o;
+    });
+    state.orders = keptOrders;
+    syncTasks.push(syncSet('orders', keptOrders));
+
+    const keptExpenses = {};
+    Object.entries(state.expenses || {}).forEach(([id, ex]) => {
+      if (ex && ex.date !== todayKey && safeNum(ex.timestamp, 0) < todayCutoff) keptExpenses[id] = ex;
+    });
+    state.expenses = keptExpenses;
+    syncTasks.push(syncSet('expenses', keptExpenses));
+  } else if (scope === 'wash_and_bookings') {
+    state.washJobs = {};
+    state.bookings = {};
+    syncTasks.push(syncSet('washJobs', {}));
+    syncTasks.push(syncSet('bookings', {}));
+  } else if (scope === 'all_ops') {
+    state.washJobs = {};
+    state.bookings = {};
+    state.orders = {};
+    state.expenses = {};
+    state.stockLogs = {};
+    state.auditLogs = {};
+    safeStorage.remove('pcg_audit_log_v1');
+
+    const preservedKhata = {};
+    Object.entries(state.bills || {}).forEach(([id, b]) => {
+      if (b && !b.voided && b.paymentMode === 'Pending/Khata' && !b.khataSettled) {
+        preservedKhata[id] = b;
+      }
+    });
+    state.bills = preservedKhata;
+
+    syncTasks.push(syncSet('washJobs', {}));
+    syncTasks.push(syncSet('bookings', {}));
+    syncTasks.push(syncSet('orders', {}));
+    syncTasks.push(syncSet('bills', preservedKhata));
+    syncTasks.push(syncSet('expenses', {}));
+    syncTasks.push(syncSet('stockLogs', {}));
+    syncTasks.push(syncSet('auditLogs', {}));
+  }
+
+  recordAudit('DATA_CLEARANCE', 'SYSTEM', `Daily Dash clearance executed (${scope})`);
+  const results = await Promise.all(syncTasks);
+  renderAll();
+  renderAnalytics();
+
+  const blocked = results.some((r) => didCloudWriteBlock(r));
+  showToast(
+    blocked
+      ? `${cfg.toastOk} (Saved locally — Firebase Rules blocked cloud write; enable Auth or Testing Rules JSON in Settings.)`
+      : cfg.toastOk,
+    blocked ? 'warning' : 'success'
+  );
+}
+
+function buildTestingSampleJson() {
+  const now = Date.now();
+  const today = getTodayDateKey();
+  return {
+    washJobs: {
+      job_test_foam_1: {
+        id: 'job_test_foam_1',
+        jobCode: 'JOB-201',
+        bookingId: 'bkg_test_1',
+        bookingCode: 'PCG-2001',
+        vehicleNumber: 'TS04EX4590',
+        carModel: 'Hyundai Creta SX',
+        vehicleType: 'SUV',
+        customerName: 'Srinivas Rao',
+        phone: '+91 98482 31045',
+        serviceId: 'srv_foam_wash',
+        serviceName: 'Signature Snow Foam Wash & Vacuum',
+        bay: 'Bay 1',
+        estMins: 45,
+        startedAt: now - 15 * 60000,
+        stageUpdatedAt: now - 5 * 60000,
+        status: 'Foam Wash / Service In Progress',
+        totalEstimate: 699,
+        billed: false
+      }
+    },
+    bookings: {
+      bkg_test_1: {
+        id: 'bkg_test_1',
+        bookingCode: 'PCG-2001',
+        customerName: 'Srinivas Rao',
+        phone: '+91 98482 31045',
+        vehicleNumber: 'TS04EX4590',
+        vehicleModel: 'Hyundai Creta SX',
+        vehicleType: 'SUV',
+        serviceIds: ['srv_foam_wash'],
+        serviceNames: ['Signature Snow Foam Wash & Vacuum'],
+        date: today,
+        timeSlot: '10:00',
+        gpsLocation: '',
+        totalEstimate: 699,
+        status: 'Foam Wash / Service In Progress',
+        createdAt: now - 20 * 60000
+      }
+    },
+    bills: {
+      bill_test_1: {
+        id: 'bill_test_1',
+        billNo: 'PCG-INV-2604',
+        customerName: 'Karthik Reddy',
+        phone: '+91 98485 20190',
+        vehicleNumber: 'TS04EJ1109',
+        items: [
+          {
+            id: 'srv_foam_wash',
+            kind: 'service',
+            name: 'Signature Snow Foam Wash & Vacuum (SUV)',
+            qty: 1,
+            unitPrice: 699,
+            unitCost: 175
+          }
+        ],
+        subtotal: 699,
+        discount: 0,
+        gstEnabled: false,
+        gstAmount: 0,
+        grandTotal: 699,
+        paymentMode: 'UPI',
+        cashGiven: 0,
+        changeReturned: 0,
+        profit: 524,
+        timestamp: now - 10 * 60000
+      }
+    },
+    expenses: {
+      exp_test_1: {
+        id: 'exp_test_1',
+        category: 'Chemicals & Consumables',
+        amount: 250,
+        date: today,
+        note: 'Snow foam shampoo refill',
+        timestamp: now - 5 * 60000
+      }
+    }
+  };
+}
+
+function normalizeImportedCollection(node, rawVal) {
+  if (rawVal === null || rawVal === undefined) return {};
+  if (node === 'siteMedia' || node === 'settings' || node === 'slotLocks') {
+    return rawVal && typeof rawVal === 'object' && !Array.isArray(rawVal) ? rawVal : {};
+  }
+  const out = {};
+  const entries = Array.isArray(rawVal)
+    ? rawVal.map((item, idx) => [item?.id || `${node.slice(0, 3)}_${idx + 1}`, item])
+    : typeof rawVal === 'object'
+      ? Object.entries(rawVal)
+      : [];
+  for (const [k, item] of entries) {
+    if (!item || typeof item !== 'object') continue;
+    const id = item.id || k;
+    let normalized = { ...item, id };
+    if (node === 'washJobs') normalized = buildNormalizedWashJob(normalized);
+    if (node === 'bookings') normalized = buildNormalizedBooking(normalized);
+    out[id] = normalized;
+  }
+  return out;
+}
+
+function summarizeImportJsonText(rawText) {
+  const summaryEl = document.getElementById('json-import-summary');
+  if (!summaryEl) return null;
+  const trimmed = String(rawText || '').trim();
+  if (!trimmed) {
+    summaryEl.textContent = 'Paste or upload JSON to preview';
+    summaryEl.className = 'text-[11px] font-semibold text-slate-500';
+    return null;
+  }
+  try {
+    const parsed = JSON.parse(trimmed);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      summaryEl.textContent = 'JSON root must be an object { "washJobs": ..., "bookings": ... }';
+      summaryEl.className = 'text-[11px] font-bold text-red-700';
+      return null;
+    }
+    const matched = IMPORTABLE_NODES.filter((k) => Object.prototype.hasOwnProperty.call(parsed, k));
+    if (matched.length === 0) {
+      summaryEl.textContent = 'No recognized nodes found (expected washJobs, bookings, bills, services, inventory, etc.)';
+      summaryEl.className = 'text-[11px] font-bold text-amber-700';
+      return null;
+    }
+    const parts = matched.map((k) => {
+      const val = parsed[k];
+      const count = val && typeof val === 'object' ? (Array.isArray(val) ? val.length : Object.keys(val).length) : 0;
+      return `${k}: ${count}`;
+    });
+    summaryEl.textContent = `Valid JSON • ${parts.join(' | ')}`;
+    summaryEl.className = 'text-[11px] font-bold text-emerald-700';
+    return { parsed, matched };
+  } catch (err) {
+    summaryEl.textContent = `Invalid JSON: ${err?.message || 'Syntax error'}`;
+    summaryEl.className = 'text-[11px] font-bold text-red-700';
+    return null;
+  }
+}
+
+function openJsonImportModal(presetPayload = null) {
+  const modal = document.getElementById('json-import-modal');
+  const ta = document.getElementById('json-import-text');
+  if (!modal || !ta) return;
+  if (presetPayload) {
+    ta.value = JSON.stringify(presetPayload, null, 2);
+  } else if (!ta.value.trim()) {
+    ta.value = JSON.stringify(buildTestingSampleJson(), null, 2);
+  }
+  summarizeImportJsonText(ta.value);
+  modal.classList.remove('hidden');
+}
+
+function bindJsonImportModalEvents() {
+  const modal = document.getElementById('json-import-modal');
+  const ta = document.getElementById('json-import-text');
+  const fileInp = document.getElementById('json-import-file');
+  if (!modal || !ta) return;
+
+  document.getElementById('close-json-import-modal')?.addEventListener('click', () => {
+    modal.classList.add('hidden');
+  });
+
+  ta.addEventListener('input', () => summarizeImportJsonText(ta.value));
+
+  fileInp?.addEventListener('change', async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      ta.value = text;
+      summarizeImportJsonText(text);
+      showToast(`Loaded ${file.name} into JSON editor.`, 'info');
+    } catch {
+      showToast('Could not read the selected JSON file.', 'error');
+    } finally {
+      fileInp.value = '';
+    }
+  });
+
+  document.getElementById('json-preset-testing-btn')?.addEventListener('click', () => {
+    ta.value = JSON.stringify(buildTestingSampleJson(), null, 2);
+    summarizeImportJsonText(ta.value);
+  });
+
+  document.getElementById('json-preset-empty-ops-btn')?.addEventListener('click', () => {
+    ta.value = JSON.stringify(
       {
-        exportedAt: new Date().toISOString(),
-        services: state.services,
-        inventory: state.inventory,
-        offers: state.offers,
-        washJobs: state.washJobs,
-        bookings: state.bookings,
-        orders: state.orders,
-        bills: state.bills,
-        stockLogs: state.stockLogs,
-        suppliers: state.suppliers,
-        siteMedia: state.siteMedia,
-        reviews: state.reviews,
-        auditLogs: state.auditLogs
+        washJobs: {},
+        bookings: {},
+        orders: {},
+        bills: {},
+        expenses: {},
+        stockLogs: {},
+        auditLogs: {}
       },
       null,
       2
-    ),
-    'application/json'
-  );
+    );
+    summarizeImportJsonText(ta.value);
+  });
+
+  document.getElementById('json-preset-current-btn')?.addEventListener('click', () => {
+    ta.value = JSON.stringify(buildBackupObject(), null, 2);
+    summarizeImportJsonText(ta.value);
+  });
+
+  document.getElementById('json-import-download-btn')?.addEventListener('click', () => {
+    const parsed = summarizeImportJsonText(ta.value);
+    if (!parsed) {
+      showToast('Fix JSON syntax errors before downloading.', 'warning');
+      return;
+    }
+    downloadTextFile(`pushpa-testing-data-${getTodayDateKey()}.json`, ta.value, 'application/json');
+    showToast('JSON downloaded.', 'success');
+  });
+
+  document.getElementById('json-import-apply-btn')?.addEventListener('click', async () => {
+    const check = summarizeImportJsonText(ta.value);
+    if (!check) {
+      showToast('Please enter valid JSON with recognized nodes before applying.', 'warning');
+      return;
+    }
+    const mode = document.getElementById('json-import-mode')?.value || 'replace';
+    const autoBackup = Boolean(document.getElementById('json-import-autobackup')?.checked);
+    const { parsed, matched } = check;
+
+    const ok = await openConfirmModal({
+      title: `Apply Imported JSON (${mode === 'merge' ? 'Merge' : 'Replace'})?`,
+      message: `Updates ${matched.join(', ')} in Admin, Customer Storefront, and Firebase RTDB.`,
+      confirmLabel: 'Authorize & Import JSON',
+      destructive: mode === 'replace',
+      requirePin: true,
+      verifyPinFn: verifyAdminPin
+    });
+    if (!ok) return;
+
+    if (autoBackup) downloadFullBackups();
+
+    const syncTasks = [];
+    for (const node of matched) {
+      const normalizedVal = normalizeImportedCollection(node, parsed[node]);
+      if (node === 'siteMedia') {
+        const nextVal = mode === 'merge' ? { ...state.siteMedia, ...normalizedVal } : { ...DEFAULT_SITE_MEDIA, ...normalizedVal };
+        state.siteMedia = nextVal;
+        syncTasks.push(syncSet('siteMedia', nextVal));
+      } else if (node === 'settings') {
+        const nextVal = { ...state.settings, ...normalizedVal };
+        state.settings = nextVal;
+        syncTasks.push(syncSet('settings', nextVal));
+      } else {
+        const nextVal = mode === 'merge' ? { ...(state[node] || {}), ...normalizedVal } : normalizedVal;
+        state[node] = nextVal;
+        syncTasks.push(syncSet(node, nextVal));
+      }
+    }
+
+    recordAudit('JSON_IMPORTED', 'SYSTEM', `Imported JSON (${mode}) for nodes: ${matched.join(', ')}`);
+    const results = await Promise.all(syncTasks);
+    renderAll();
+    renderAnalytics();
+    modal.classList.add('hidden');
+
+    const blocked = results.some((r) => didCloudWriteBlock(r));
+    showToast(
+      blocked
+        ? `Imported ${matched.length} node(s) locally — Firebase Rules blocked cloud write. Paste Testing Rules JSON in Settings to sync to cloud.`
+        : `Imported & synced ${matched.length} node(s) to Cloud!`,
+      blocked ? 'warning' : 'success'
+    );
+  });
 }
 
 function renderBillsHistory() {
@@ -3134,7 +3614,7 @@ function bindEvents() {
   });
   document.getElementById('clear-delivered-jobs-btn')?.addEventListener('click', async () => {
     const ok = await openConfirmModal({
-      title: 'Clear Delivered / Today Done Bay Jobs?',
+      title: 'Clear Delivered Bay Jobs?',
       message: 'Downloads a full JSON + Excel backup first, removes Delivered wash jobs from the board, and syncs to Firebase.',
       confirmLabel: 'Backup & Clear Delivered',
       destructive: true,
@@ -3148,10 +3628,40 @@ function bindEvents() {
       if (j && normalizeWashStage(j.status) !== 'Delivered') kept[id] = j;
     });
     state.washJobs = kept;
-    syncSet('washJobs', kept);
+    const res = await syncSet('washJobs', kept);
     recordAudit('WASH_JOB_DELETED', 'BOOKING', 'Cleared Delivered wash jobs after backup');
     renderWashJobs();
-    showToast('Backup saved & delivered bay jobs cleared.', 'success');
+    if (state.activeTab === 'analytics') renderAnalytics();
+    showToast(
+      didCloudWriteBlock(res)
+        ? 'Delivered jobs cleared locally (Firebase Rules blocked cloud sync).'
+        : 'Backup saved & delivered bay jobs cleared.',
+      didCloudWriteBlock(res) ? 'warning' : 'success'
+    );
+  });
+
+  document.getElementById('clear-all-jobs-btn')?.addEventListener('click', async () => {
+    const ok = await openConfirmModal({
+      title: "Clear All / Today's Bay Wash Jobs?",
+      message: 'Downloads a full backup first, then clears ALL Live Service Bay wash jobs (including Queued & Foam Wash In Progress) so you start fresh.',
+      confirmLabel: 'Backup & Clear All Bays',
+      destructive: true,
+      requirePin: true,
+      verifyPinFn: verifyAdminPin
+    });
+    if (!ok) return;
+    downloadFullBackups();
+    state.washJobs = {};
+    const res = await syncSet('washJobs', {});
+    recordAudit('WASH_JOB_DELETED', 'BOOKING', 'Cleared all wash jobs from Live Service Bays after backup');
+    renderWashJobs();
+    if (state.activeTab === 'analytics') renderAnalytics();
+    showToast(
+      didCloudWriteBlock(res)
+        ? 'All bay jobs cleared locally (Firebase Rules blocked cloud sync — sign in or paste Testing Rules JSON in Settings).'
+        : 'Backup saved & all service bay jobs cleared.',
+      didCloudWriteBlock(res) ? 'warning' : 'success'
+    );
   });
   document.querySelectorAll('.bay-filter-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -3170,25 +3680,43 @@ function bindEvents() {
       const [id, nextStage] = stageBtn.dataset.jobSetStage.split('::');
       const job = state.washJobs[id];
       if (!job) return;
-      job.status = nextStage;
-      job.stageUpdatedAt = Date.now();
-      syncUpdate(`washJobs/${id}`, { status: nextStage, stageUpdatedAt: job.stageUpdatedAt });
-      if (job.bookingId && state.bookings[job.bookingId]) {
-        state.bookings[job.bookingId].status = nextStage;
-        syncUpdate(`bookings/${job.bookingId}`, { status: nextStage });
+      const normalizedJob = buildNormalizedWashJob(job, {
+        status: nextStage,
+        stageUpdatedAt: Date.now()
+      });
+      state.washJobs[id] = normalizedJob;
+      const jobRes = await syncSet(`washJobs/${id}`, normalizedJob);
+
+      const linkedBookingId =
+        normalizedJob.bookingId && state.bookings[normalizedJob.bookingId]
+          ? normalizedJob.bookingId
+          : Object.keys(state.bookings || {}).find(
+              (bid) => normalizedJob.bookingCode && state.bookings[bid]?.bookingCode === normalizedJob.bookingCode
+            );
+      if (linkedBookingId && state.bookings[linkedBookingId]) {
+        const normalizedBkg = buildNormalizedBooking(state.bookings[linkedBookingId], { status: nextStage });
+        state.bookings[linkedBookingId] = normalizedBkg;
+        syncSet(`bookings/${linkedBookingId}`, normalizedBkg);
       }
       renderWashJobs();
       renderBookingsAndOrders();
-      showToast(`${job.vehicleNumber} moved to ${nextStage}`, 'success');
+      if (didCloudWriteBlock(jobRes)) {
+        showToast(`${normalizedJob.vehicleNumber} moved locally to ${nextStage} (Firebase Rules blocked cloud sync).`, 'warning');
+      } else {
+        showToast(`${normalizedJob.vehicleNumber} moved to ${nextStage}`, 'success');
+      }
     } else if (extendBtn) {
       const [id, minsStr] = extendBtn.dataset.jobExtend.split(':');
       const job = state.washJobs[id];
       if (!job) return;
       const addMins = safeNum(minsStr, 15);
-      job.estMins = Math.max(10, safeNum(job.estMins, 45) + addMins);
-      syncUpdate(`washJobs/${id}`, { estMins: job.estMins });
+      const normalizedJob = buildNormalizedWashJob(job, {
+        estMins: Math.max(10, safeNum(job.estMins, 45) + addMins)
+      });
+      state.washJobs[id] = normalizedJob;
+      await syncSet(`washJobs/${id}`, normalizedJob);
       renderWashJobs();
-      showToast(`Extended ${job.vehicleNumber} by +${addMins} mins.`, 'info');
+      showToast(`Extended ${normalizedJob.vehicleNumber} by +${addMins} mins.`, 'info');
     } else if (posBtn) {
       loadWashJobIntoPos(posBtn.dataset.jobPos);
     } else if (delBtn) {
@@ -3204,9 +3732,13 @@ function bindEvents() {
       });
       if (!ok) return;
       delete state.washJobs[id];
-      syncRemove(`washJobs/${id}`);
+      const res = await syncRemove(`washJobs/${id}`);
       recordAudit('WASH_JOB_DELETED', 'BOOKING', `Deleted wash job ${job?.jobCode || id} (${job?.vehicleNumber || ''})`);
       renderWashJobs();
+      if (state.activeTab === 'analytics') renderAnalytics();
+      if (didCloudWriteBlock(res)) {
+        showToast('Removed locally (Firebase Rules blocked cloud delete).', 'warning');
+      }
     }
   });
 
@@ -3333,6 +3865,10 @@ function bindEvents() {
     exportBillsCsv();
     showToast('Sales CSV exported.', 'success');
   });
+  document.getElementById('ana-clear-today-btn')?.addEventListener('click', () => clearDailyOrOpsScope('today_all'));
+  document.getElementById('ana-clear-wash-bookings-btn')?.addEventListener('click', () => clearDailyOrOpsScope('wash_and_bookings'));
+  document.getElementById('ana-clear-all-ops-btn')?.addEventListener('click', () => clearDailyOrOpsScope('all_ops'));
+  document.getElementById('ana-import-json-btn')?.addEventListener('click', () => openJsonImportModal());
 
   // Bookings & Orders actions
   document.getElementById('bkg-search')?.addEventListener('input', (e) => {
@@ -3347,10 +3883,19 @@ function bindEvents() {
   });
 
   async function clearBookingsBatch(scope) {
-    const title = scope === 'daily' ? "Clear Today's Done Bookings?" : 'Clear All Completed Bookings?';
+    const title =
+      scope === 'daily'
+        ? "Clear Today's Done Bookings?"
+        : scope === 'daily_all'
+          ? "Clear ALL Today's Bookings?"
+          : 'Clear All Completed Bookings?';
+    const message =
+      scope === 'daily_all'
+        ? "Downloads a backup first, clears ALL of today's bookings (including Booked / Foam Wash / In Bay), and updates Firebase."
+        : 'Downloads a backup first, clears matching Ready/Delivered bookings, and updates Firebase immediately.';
     const ok = await openConfirmModal({
       title,
-      message: 'Downloads a backup first, clears matching Ready/Delivered bookings, and updates Firebase immediately.',
+      message,
       confirmLabel: 'Backup & Clear',
       destructive: true,
       requirePin: true,
@@ -3359,27 +3904,40 @@ function bindEvents() {
     if (!ok) return;
     downloadFullBackups();
     const todayCutoff = getPeriodCutoff('today');
+    const todayKey = getTodayDateKey();
     const kept = {};
     Object.entries(state.bookings || {}).forEach(([id, b]) => {
       if (!b) return;
+      const isToday = safeNum(b.createdAt, 0) >= todayCutoff || b.date === todayKey;
+      if (scope === 'daily_all') {
+        if (!isToday) kept[id] = b;
+        return;
+      }
       const st = normalizeWashStage(b.status);
       const isDone = st === 'Ready for Pickup' || st === 'Delivered';
       if (!isDone) {
         kept[id] = b;
         return;
       }
-      if (scope === 'daily' && safeNum(b.createdAt, 0) < todayCutoff && b.date !== getTodayDateKey()) {
+      if (scope === 'daily' && !isToday) {
         kept[id] = b;
       }
     });
     state.bookings = kept;
-    syncSet('bookings', kept);
+    const res = await syncSet('bookings', kept);
     recordAudit('BOOKING_DELETED', 'BOOKING', `Executed ${scope} booking clearance`);
     renderBookingsAndOrders();
-    showToast('Backup saved & cleared completed bookings.', 'success');
+    if (state.activeTab === 'analytics') renderAnalytics();
+    showToast(
+      didCloudWriteBlock(res)
+        ? 'Bookings cleared locally (Firebase Rules blocked cloud sync).'
+        : 'Backup saved & bookings cleared.',
+      didCloudWriteBlock(res) ? 'warning' : 'success'
+    );
   }
 
   document.getElementById('clear-daily-bookings-btn')?.addEventListener('click', () => clearBookingsBatch('daily'));
+  document.getElementById('clear-all-today-bookings-btn')?.addEventListener('click', () => clearBookingsBatch('daily_all'));
   document.getElementById('clear-completed-bookings-btn')?.addEventListener('click', () => clearBookingsBatch('all'));
 
   document.getElementById('clear-completed-orders-btn')?.addEventListener('click', async () => {
@@ -3429,18 +3987,24 @@ function bindEvents() {
       const [id, nextStage] = stageBtn.dataset.bkgStage.split('::');
       const b = state.bookings[id];
       if (b) {
-        b.status = nextStage;
-        syncUpdate(`bookings/${id}`, { status: nextStage });
+        const normalizedBkg = buildNormalizedBooking(b, { status: nextStage });
+        state.bookings[id] = normalizedBkg;
+        const bkgRes = await syncSet(`bookings/${id}`, normalizedBkg);
         Object.values(state.washJobs || {}).forEach((j) => {
-          if (j && (j.bookingId === id || (b.bookingCode && j.bookingCode === b.bookingCode))) {
-            j.status = nextStage;
-            j.stageUpdatedAt = Date.now();
-            syncUpdate(`washJobs/${j.id}`, { status: nextStage, stageUpdatedAt: j.stageUpdatedAt });
+          if (j && (j.bookingId === id || (normalizedBkg.bookingCode && j.bookingCode === normalizedBkg.bookingCode))) {
+            const normalizedJob = buildNormalizedWashJob(j, { status: nextStage, stageUpdatedAt: Date.now() });
+            state.washJobs[j.id] = normalizedJob;
+            syncSet(`washJobs/${j.id}`, normalizedJob);
           }
         });
         renderBookingsAndOrders();
         renderWashJobs();
-        showToast(`Booking ${b.bookingCode || ''} moved to ${nextStage}`, 'success');
+        showToast(
+          didCloudWriteBlock(bkgRes)
+            ? `Booking ${normalizedBkg.bookingCode || ''} moved locally to ${nextStage} (Firebase Rules blocked cloud sync).`
+            : `Booking ${normalizedBkg.bookingCode || ''} moved to ${nextStage}`,
+          didCloudWriteBlock(bkgRes) ? 'warning' : 'success'
+        );
       }
     } else if (delBtn) {
       const id = delBtn.dataset.bkgDel;
@@ -4072,6 +4636,8 @@ function bindEvents() {
     downloadFullBackups();
     showToast('Excel + JSON backups downloaded.', 'success');
   });
+  document.getElementById('import-json-btn')?.addEventListener('click', () => openJsonImportModal());
+  document.getElementById('settings-import-json-btn')?.addEventListener('click', () => openJsonImportModal());
 
   async function executeSafeClearance(scope = 'monthly') {
     const label = scope === 'daily' ? "Today's Settled Bills" : 'All Settled Bills (Monthly Clearance)';
@@ -4316,7 +4882,28 @@ function bindEvents() {
     showToast('Shop settings saved and synced.', 'success');
   });
 
-  // Firebase Cloud Auth Form & 1-Tap Anonymous Auth
+  // Firebase Cloud Sync Test, Optional Auth Form & 1-Tap Anonymous Auth
+  document.getElementById('fb-test-sync-btn')?.addEventListener('click', async () => {
+    const btn = document.getElementById('fb-test-sync-btn');
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = 'Testing Cloud Sync...';
+    }
+    try {
+      const res = await testFirebaseWrite();
+      if (res?.ok) {
+        showToast('Cloud Sync Working! Firebase writes allowed without Sign-In.', 'success');
+      } else {
+        showToast(`Cloud Sync Blocked: ${res?.error || 'Check Firebase RTDB Rules'}`, 'error');
+      }
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = '✓ Test Cloud Sync (No Sign-In)';
+      }
+    }
+  });
+
   document.getElementById('fb-auth-anon-btn')?.addEventListener('click', async () => {
     const anonBtn = document.getElementById('fb-auth-anon-btn');
     if (anonBtn) {
@@ -4356,12 +4943,53 @@ function bindEvents() {
       if (document.getElementById('fb-auth-password')) document.getElementById('fb-auth-password').value = '';
       showToast(`Signed in to Firebase Cloud as ${user?.email || email}`, 'success');
     } catch (err) {
-      showToast(`Firebase Sign-In failed: ${err?.message || 'Check credentials / enable Email Auth'}`, 'error');
+      showToast(formatFirebaseAuthError(err), 'error');
     } finally {
       if (btn) {
         btn.disabled = false;
-        btn.textContent = 'Sign In Cloud';
+        btn.textContent = 'Sign In';
       }
+    }
+  });
+
+  document.getElementById('fb-auth-signup-btn')?.addEventListener('click', async () => {
+    const email = document.getElementById('fb-auth-email')?.value.trim() || '';
+    const password = document.getElementById('fb-auth-password')?.value || '';
+    if (!email || !password) {
+      showToast('Enter email and a 6+ character password to create an account.', 'warning');
+      return;
+    }
+    if (password.length < 6) {
+      showToast('Firebase requires a password of at least 6 characters (shop PIN 8319 is too short).', 'warning');
+      return;
+    }
+    const btn = document.getElementById('fb-auth-signup-btn');
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = 'Creating...';
+    }
+    try {
+      const user = await authCreateAccount(email, password);
+      recordAudit('AUTH_SIGNIN', 'SECURITY', `Firebase Cloud Auth account created (${user?.email || email})`);
+      if (document.getElementById('fb-auth-password')) document.getElementById('fb-auth-password').value = '';
+      showToast(`Created & signed in as ${user?.email || email}`, 'success');
+    } catch (err) {
+      showToast(formatFirebaseAuthError(err), 'error');
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = 'Create Account';
+      }
+    }
+  });
+
+  document.getElementById('copy-testing-rules-btn')?.addEventListener('click', async () => {
+    const rulesText = '{\n  "rules": {\n    ".read": true,\n    ".write": true\n  }\n}';
+    try {
+      await navigator.clipboard.writeText(rulesText);
+      showToast('Testing Rules JSON copied! Paste it into Firebase Console -> Realtime Database -> Rules -> Publish.', 'success');
+    } catch {
+      showToast('Copy the JSON block below and paste into Firebase Console -> Realtime Database -> Rules.', 'info');
     }
   });
 
@@ -4369,11 +4997,55 @@ function bindEvents() {
     await authSignOut();
     showToast('Signed out of Firebase Cloud session.', 'info');
   });
+
+  document.getElementById('factory-reset-shop-btn')?.addEventListener('click', async () => {
+    const ok = await openConfirmModal({
+      title: 'Start Clean From Scratch?',
+      message:
+        'Automatically downloads an Excel + JSON backup, then clears ALL bookings, active wash jobs, spare orders, bills, expenses, stock logs, and audit history so Pushpa Car Gallery starts fresh. Catalog prices, spare parts, offers, and shop settings stay safe. Enter Admin PIN to confirm.',
+      confirmLabel: 'Backup & Start Clean',
+      destructive: true,
+      requirePin: true,
+      verifyPinFn: verifyAdminPin
+    });
+    if (!ok) return;
+    downloadFullBackups();
+    const nodesToReset = ['washJobs', 'bookings', 'orders', 'bills', 'stockLogs', 'expenses', 'slotLocks', 'auditLogs'];
+    state.washJobs = {};
+    state.bookings = {};
+    state.orders = {};
+    state.bills = {};
+    state.stockLogs = {};
+    state.expenses = {};
+    state.slotLocks = {};
+    state.auditLogs = {};
+    safeStorage.remove('pcg_audit_log_v1');
+    safeStorage.remove('pcg_rtdb_queue_v1');
+    nodesToReset.forEach((n) => syncSet(n, {}));
+    renderAll();
+    showToast('Backup saved & shop reset to a clean slate!', 'success');
+  });
+
+  bindJsonImportModalEvents();
 }
 
 // ---------------- SUBSCRIPTIONS ----------------
+let lastWriteBlockToastAt = 0;
+
 function initSubscriptions() {
-  subscribeConnectionStatus(({ online, syncing, backend, firebaseBlocked, authEmail, authUid, pendingWrites }) => {
+  subscribeWriteBlocked(({ isPermission }) => {
+    const now = Date.now();
+    if (now - lastWriteBlockToastAt < 6000) return;
+    lastWriteBlockToastAt = now;
+    showToast(
+      isPermission
+        ? 'Firebase Rules blocked cloud save — go to Shop Settings to Sign In or paste Testing Rules JSON.'
+        : 'Cloud sync error — check connection or Shop Settings.',
+      'warning'
+    );
+  });
+
+  subscribeConnectionStatus(({ online, syncing, backend, firebaseBlocked, cloudWriteVerified, authEmail, authUid, pendingWrites }) => {
     const authBadge = document.getElementById('fb-auth-status-badge');
     const signOutBtn = document.getElementById('fb-auth-signout-btn');
     if (authBadge) {
@@ -4386,11 +5058,15 @@ function initSubscriptions() {
         authBadge.className = 'px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold';
         signOutBtn?.classList.remove('hidden');
       } else if (firebaseBlocked) {
-        authBadge.textContent = 'Cloud Blocked by Rules — Enable Anonymous Auth or Sign In';
+        authBadge.textContent = 'Cloud Blocked by Rules — Paste Testing Rules JSON or Sign In';
         authBadge.className = 'px-3 py-1 rounded-full bg-red-100 text-red-800 text-xs font-bold';
         signOutBtn?.classList.add('hidden');
+      } else if (cloudWriteVerified) {
+        authBadge.textContent = 'Cloud Connected (Open Testing Rules — Sign-In Disabled)';
+        authBadge.className = 'px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold';
+        signOutBtn?.classList.add('hidden');
       } else {
-        authBadge.textContent = 'Not Signed In (PIN Session Active)';
+        authBadge.textContent = 'Testing Mode (PIN Session Active — Sign-In Optional)';
         authBadge.className = 'px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-bold';
         signOutBtn?.classList.add('hidden');
       }
@@ -4407,7 +5083,7 @@ function initSubscriptions() {
       pill.className = 'inline-flex items-center gap-1.5 text-[11px] mt-0.5 text-amber-300';
     } else if (firebaseBlocked && !backend) {
       dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400';
-      txt.textContent = 'Cloud Auth Needed (Sign in under Settings)';
+      txt.textContent = 'Local Mode (Settings -> Cloud)';
       pill.className = 'inline-flex items-center gap-1.5 text-[11px] mt-0.5 text-amber-300';
     } else if (backend) {
       dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400';
@@ -4455,7 +5131,7 @@ function initSubscriptions() {
       renderPosCatalog();
       renderCatalogTables();
     },
-    DEFAULT_OFFERS
+    {}
   );
 
   subscribeNode(
@@ -4463,8 +5139,9 @@ function initSubscriptions() {
     (data) => {
       state.washJobs = data && Object.keys(data).length ? data : {};
       renderWashJobs();
+      if (state.activeTab === 'analytics') renderAnalytics();
     },
-    DEFAULT_WASH_JOBS
+    {}
   );
 
   subscribeNode('suppliers', (data) => {

@@ -1,30 +1,34 @@
 /* Pushpa Car Gallery - Dual-Interface Design System Tokens */
 :root {
-  /* Customer Obsidian & Burnished Copper Atelier Tokens */
-  --pcg-obsidian: #09090c;
-  --pcg-obsidian-elevated: #111116;
-  --pcg-obsidian-surface: #17171d;
+  /* Customer Obsidian Matte Dark Neumorphism Tokens */
+  --pcg-obsidian: #14171f;
+  --pcg-obsidian-elevated: #1a1e28;
+  --pcg-obsidian-surface: #1f2430;
+  --pcg-dark-hi: rgba(255, 255, 255, 0.055);
+  --pcg-dark-lo: rgba(0, 0, 0, 0.68);
   --pcg-amber: #d98b2b;
   --pcg-amber-bright: #f0b254;
-  --pcg-chrome: #e5e7eb;
-  --pcg-chrome-muted: #9ca3af;
-  --pcg-border-dark: rgba(255, 255, 255, 0.1);
-  --pcg-border-amber: rgba(217, 139, 43, 0.38);
+  --pcg-chrome: #e8ecf3;
+  --pcg-chrome-muted: #9ca7b8;
+  --pcg-border-dark: rgba(255, 255, 255, 0.065);
+  --pcg-border-amber: rgba(217, 139, 43, 0.42);
 
-  /* Admin Executive Command Slate-Navy & Emerald Tokens */
-  --adm-canvas: #f3f5f8;
-  --adm-surface: #ffffff;
-  --adm-surface-alt: #f8fafc;
-  --adm-navy: #0f172a;
-  --adm-navy-soft: #1e293b;
+  /* Admin Soft-Slate Tactile Light Neumorphism Tokens */
+  --adm-canvas: #e4eaf2;
+  --adm-surface: #e9eef5;
+  --adm-surface-alt: #dfe6f0;
+  --adm-hi: rgba(255, 255, 255, 0.88);
+  --adm-lo: rgba(163, 177, 198, 0.56);
+  --adm-navy: #141b29;
+  --adm-navy-soft: #1d2638;
   --adm-gold: #b45309;
   --adm-amber-soft: #fef3c7;
   --adm-emerald: #047857;
   --adm-emerald-hover: #065f46;
   --adm-danger: #b91c1c;
-  --adm-ink: #0f172a;
+  --adm-ink: #111827;
   --adm-muted: #475569;
-  --adm-border: #e2e8f0;
+  --adm-border: rgba(255, 255, 255, 0.65);
 
   /* Two-Font Typography Pairing */
   --font-display: 'Cormorant Garamond', Georgia, serif;
@@ -79,18 +83,59 @@ body {
 }
 
 .atelier-scroll::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.4);
+  background: rgba(148, 163, 184, 0.45);
   border-radius: 999px;
 }
 
 .atelier-scroll::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.7);
+  background: rgba(148, 163, 184, 0.72);
 }
 
-/* ---------------- CUSTOMER PORTAL ---------------- */
+/* ---------------- CUSTOMER PORTAL (DARK NEUMORPHISM) ---------------- */
 body.customer-portal {
   background-color: var(--pcg-obsidian);
   color: var(--pcg-chrome);
+}
+
+.neu-dark,
+body.customer-portal .shimmer-ring {
+  position: relative;
+  background: linear-gradient(145deg, #1c202b, #13161e);
+  border: 1px solid var(--pcg-dark-hi);
+  box-shadow: -7px -7px 16px var(--pcg-dark-hi), 9px 9px 20px var(--pcg-dark-lo);
+  transition: border-color var(--dur-med) var(--ease-atelier), transform var(--dur-med) var(--ease-atelier), box-shadow var(--dur-med) var(--ease-atelier);
+}
+
+.neu-dark-inset,
+body.customer-portal input:not([type="checkbox"]):not([type="radio"]),
+body.customer-portal select,
+body.customer-portal textarea {
+  background: #11141b !important;
+  border: 1px solid rgba(255, 255, 255, 0.05) !important;
+  box-shadow: inset 4px 4px 10px rgba(0, 0, 0, 0.72), inset -3px -3px 8px rgba(255, 255, 255, 0.035);
+}
+
+body.customer-portal input:focus,
+body.customer-portal select:focus,
+body.customer-portal textarea:focus {
+  border-color: rgba(217, 139, 43, 0.55) !important;
+  box-shadow: inset 4px 4px 10px rgba(0, 0, 0, 0.78), 0 0 0 2px rgba(217, 139, 43, 0.2);
+}
+
+.neu-dark-btn {
+  background: linear-gradient(145deg, #1d212d, #141720);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow: -5px -5px 12px var(--pcg-dark-hi), 6px 6px 14px var(--pcg-dark-lo);
+  transition: transform 150ms ease, box-shadow 150ms ease, border-color 150ms ease;
+}
+
+.neu-dark-btn:hover {
+  border-color: rgba(217, 139, 43, 0.45);
+}
+
+.neu-dark-btn:active {
+  box-shadow: inset 3px 3px 8px rgba(0, 0, 0, 0.75), inset -2px -2px 6px rgba(255, 255, 255, 0.04);
+  transform: translateY(1px);
 }
 
 .reveal-block {
@@ -104,15 +149,10 @@ body.customer-portal {
   transform: translateY(0);
 }
 
-.shimmer-ring {
-  position: relative;
-  border: 1px solid var(--pcg-border-dark);
-  transition: border-color var(--dur-med) var(--ease-atelier), transform var(--dur-med) var(--ease-atelier), box-shadow var(--dur-med) var(--ease-atelier);
-}
-
-.shimmer-ring:hover {
+.shimmer-ring:hover,
+.neu-dark:hover {
   border-color: var(--pcg-border-amber);
-  box-shadow: 0 22px 48px -20px rgba(217, 139, 43, 0.25);
+  box-shadow: -7px -7px 16px rgba(255, 255, 255, 0.06), 10px 10px 24px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(217, 139, 43, 0.22);
 }
 
 .tilt-card {
@@ -122,35 +162,71 @@ body.customer-portal {
 }
 
 .obsidian-glass {
-  background: rgba(9, 9, 12, 0.68);
+  background: linear-gradient(145deg, rgba(28, 32, 43, 0.85), rgba(18, 21, 29, 0.88));
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: -5px -5px 14px rgba(255, 255, 255, 0.04), 7px 7px 16px rgba(0, 0, 0, 0.65);
 }
 
 .obsidian-header-scrolled {
-  background: rgba(9, 9, 12, 0.92);
+  background: rgba(20, 23, 31, 0.92);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
 }
 
-/* ---------------- ADMIN COMMAND WORKSPACE ---------------- */
+/* ---------------- ADMIN COMMAND WORKSPACE (LIGHT TACTILE NEUMORPHISM) ---------------- */
 body.owner-console {
   background-color: var(--adm-canvas);
   color: var(--adm-ink);
 }
 
-.pos-surface {
-  background-color: var(--adm-surface);
+.pos-surface,
+.neu-light {
+  background: linear-gradient(145deg, #eef3fa, #dce4ef);
   border: 1px solid var(--adm-border);
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  box-shadow: -7px -7px 16px var(--adm-hi), 7px 7px 16px var(--adm-lo);
+}
+
+.neu-light-sm {
+  background: linear-gradient(145deg, #eef3fa, #dde5f0);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  box-shadow: -4px -4px 10px var(--adm-hi), 4px 4px 10px var(--adm-lo);
+}
+
+.neu-light-inset,
+body.owner-console input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+body.owner-console select,
+body.owner-console textarea {
+  background: #dfe6f0 !important;
+  border: 1px solid rgba(255, 255, 255, 0.45) !important;
+  box-shadow: inset 3px 3px 7px rgba(163, 177, 198, 0.55), inset -3px -3px 7px rgba(255, 255, 255, 0.85);
+  transition: box-shadow 150ms ease, border-color 150ms ease;
+}
+
+body.owner-console input:focus,
+body.owner-console select:focus,
+body.owner-console textarea:focus {
+  border-color: rgba(217, 139, 43, 0.65) !important;
+  box-shadow: inset 3px 3px 7px rgba(163, 177, 198, 0.55), 0 0 0 2px rgba(217, 139, 43, 0.22);
 }
 
 .pos-navy-surface {
-  background-color: var(--adm-navy);
+  background: linear-gradient(145deg, #1b2436, #111826);
   color: #f8fafc;
   border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: -6px -6px 14px rgba(255, 255, 255, 0.7), 8px 8px 18px rgba(15, 23, 42, 0.36);
+}
+
+.neu-btn-light {
+  box-shadow: -3px -3px 8px rgba(255, 255, 255, 0.85), 3px 3px 8px rgba(163, 177, 198, 0.52);
+  transition: transform 140ms ease, box-shadow 140ms ease;
+}
+
+.neu-btn-light:active {
+  box-shadow: inset 2px 2px 5px rgba(163, 177, 198, 0.65), inset -2px -2px 5px rgba(255, 255, 255, 0.8);
+  transform: translateY(1px);
 }
 
 @media (min-width: 1024px) {

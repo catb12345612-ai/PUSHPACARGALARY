@@ -15,10 +15,11 @@ import {
   getAuth,
   onAuthStateChanged,
   signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
   signInAnonymously,
   signOut
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import { safeStorage, generateCode } from "./utils.js?v=20261215e";
+import { safeStorage, generateCode } from "./utils.js?v=20261215g";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDbaJtPbbT_D9TvlOWNYbtL5TfZWSOCMvg",
@@ -56,11 +57,30 @@ let onlineState = typeof navigator !== 'undefined' ? navigator.onLine : true;
 let backendAvailable = false;
 let backendChecked = false;
 let firebaseWriteBlocked = false;
+let cloudWriteVerified = false;
 let isFlushingQueue = false;
 let currentAuthUser = null;
 
 const connectionListeners = new Set();
+const writeBlockedListeners = new Set();
 const nodeSubscribers = new Map(); // nodePath -> Set<cb>
+const locallyDirtyNodes = new Set();
+
+function notifyWriteBlocked(path, err) {
+  const msg = String(err?.message || err?.code || 'PERMISSION_DENIED');
+  for (const cb of writeBlockedListeners) {
+    try {
+      cb({ path, message: msg, isPermission: /permission_denied/i.test(msg) });
+    } catch {
+      // Ignore listener error
+    }
+  }
+}
+
+export function subscribeWriteBlocked(cb) {
+  writeBlockedListeners.add(cb);
+  return () => writeBlockedListeners.delete(cb);
+}
 
 const broadcast =
   typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('pcg_realtime_sync_v1') : null;
@@ -112,6 +132,7 @@ function getConnectionSnapshot() {
     syncing: isFlushingQueue,
     backend: backendAvailable,
     firebaseBlocked: firebaseWriteBlocked,
+    cloudWriteVerified,
     authEmail: currentAuthUser?.email || '',
     authUid: currentAuthUser?.uid || '',
     pendingWrites: getPendingQueueCount()
@@ -377,8 +398,9 @@ export function subscribeNode(nodePath, onData, fallback = {}) {
     nodeRef,
     (snapshot) => {
       // When the local Node backend is active and Firebase writes are locked/stale,
-      // prefer the authoritative local disk database instead of letting stale RTDB overwrite edits.
+      // or when a node has local edits blocked by Firebase rules, keep the local state instead of reverting.
       if (backendAvailable && firebaseWriteBlocked) return;
+      if (firebaseWriteBlocked && locallyDirtyNodes.has(nodePath)) return;
       const val = snapshot.exists() ? snapshot.val() : fallback;
       // Avoid overwriting populated local backend data with empty fallback from Firebase
       if (backendAvailable && (!snapshot.exists() || (typeof val === 'object' && Object.keys(val).length === 0))) {
@@ -429,18 +451,30 @@ export function syncSet(fullPath, data) {
 
   const backendPromise = backendAvailable ? sendToBackendApi('PUT', cleanPath, cleanData) : Promise.resolve(null);
   if (isOfflineNow()) {
+    locallyDirtyNodes.add(root);
     enqueueWrite({ kind: 'set', path: cleanPath, data: cleanData });
     return Promise.all([backendPromise, Promise.resolve({ queued: true })]);
   }
-  const fbPromise = set(ref(db, cleanPath), cleanData).catch((err) => {
-    if (/permission_denied/i.test(String(err?.message || err?.code || ''))) {
-      firebaseWriteBlocked = true;
+  const fbPromise = set(ref(db, cleanPath), cleanData)
+    .then(() => {
+      locallyDirtyNodes.delete(root);
+      firebaseWriteBlocked = false;
+      cloudWriteVerified = true;
       notifyConnectionListeners();
-    } else {
+      return { ok: true };
+    })
+    .catch((err) => {
+      const msg = String(err?.message || err?.code || '');
+      locallyDirtyNodes.add(root);
+      if (/permission_denied/i.test(msg)) {
+        firebaseWriteBlocked = true;
+        notifyConnectionListeners();
+        notifyWriteBlocked(cleanPath, err);
+        return { ok: false, blocked: true, error: msg };
+      }
       enqueueWrite({ kind: 'set', path: cleanPath, data: cleanData });
-    }
-    return { queued: true };
-  });
+      return { ok: false, queued: true, error: msg };
+    });
 
   return Promise.all([backendPromise, fbPromise]);
 }
@@ -467,18 +501,30 @@ export function syncUpdate(fullPath, patchData) {
 
   const backendPromise = backendAvailable ? sendToBackendApi('PATCH', cleanPath, cleanPatch) : Promise.resolve(null);
   if (isOfflineNow()) {
+    locallyDirtyNodes.add(root);
     enqueueWrite({ kind: 'update', path: cleanPath, data: cleanPatch });
     return Promise.all([backendPromise, Promise.resolve({ queued: true })]);
   }
-  const fbPromise = update(ref(db, cleanPath), cleanPatch).catch((err) => {
-    if (/permission_denied/i.test(String(err?.message || err?.code || ''))) {
-      firebaseWriteBlocked = true;
+  const fbPromise = update(ref(db, cleanPath), cleanPatch)
+    .then(() => {
+      locallyDirtyNodes.delete(root);
+      firebaseWriteBlocked = false;
+      cloudWriteVerified = true;
       notifyConnectionListeners();
-    } else {
+      return { ok: true };
+    })
+    .catch((err) => {
+      const msg = String(err?.message || err?.code || '');
+      locallyDirtyNodes.add(root);
+      if (/permission_denied/i.test(msg)) {
+        firebaseWriteBlocked = true;
+        notifyConnectionListeners();
+        notifyWriteBlocked(cleanPath, err);
+        return { ok: false, blocked: true, error: msg };
+      }
       enqueueWrite({ kind: 'update', path: cleanPath, data: cleanPatch });
-    }
-    return { queued: true };
-  });
+      return { ok: false, queued: true, error: msg };
+    });
 
   return Promise.all([backendPromise, fbPromise]);
 }
@@ -502,18 +548,30 @@ export function syncPushWithId(rootPath, itemData) {
   const fullPath = `${cleanRoot}/${id}`;
   const backendPromise = backendAvailable ? sendToBackendApi('PUT', fullPath, payload) : Promise.resolve(null);
   if (isOfflineNow()) {
+    locallyDirtyNodes.add(cleanRoot);
     enqueueWrite({ kind: 'set', path: fullPath, data: payload });
     return { id, payload, promise: Promise.all([backendPromise, Promise.resolve({ queued: true, id })]) };
   }
-  const fbPromise = set(ref(db, fullPath), payload).catch((err) => {
-    if (/permission_denied/i.test(String(err?.message || err?.code || ''))) {
-      firebaseWriteBlocked = true;
+  const fbPromise = set(ref(db, fullPath), payload)
+    .then(() => {
+      locallyDirtyNodes.delete(cleanRoot);
+      firebaseWriteBlocked = false;
+      cloudWriteVerified = true;
       notifyConnectionListeners();
-    } else {
+      return { ok: true, id };
+    })
+    .catch((err) => {
+      const msg = String(err?.message || err?.code || '');
+      locallyDirtyNodes.add(cleanRoot);
+      if (/permission_denied/i.test(msg)) {
+        firebaseWriteBlocked = true;
+        notifyConnectionListeners();
+        notifyWriteBlocked(fullPath, err);
+        return { ok: false, blocked: true, id, error: msg };
+      }
       enqueueWrite({ kind: 'set', path: fullPath, data: payload });
-    }
-    return { queued: true, id };
-  });
+      return { ok: false, queued: true, id, error: msg };
+    });
 
   return { id, payload, promise: Promise.all([backendPromise, fbPromise]) };
 }
@@ -532,18 +590,30 @@ export function syncRemove(fullPath) {
 
   const backendPromise = backendAvailable ? sendToBackendApi('DELETE', cleanPath, null) : Promise.resolve(null);
   if (isOfflineNow()) {
+    locallyDirtyNodes.add(root);
     enqueueWrite({ kind: 'remove', path: cleanPath, data: null });
     return Promise.all([backendPromise, Promise.resolve({ queued: true })]);
   }
-  const fbPromise = remove(ref(db, cleanPath)).catch((err) => {
-    if (/permission_denied/i.test(String(err?.message || err?.code || ''))) {
-      firebaseWriteBlocked = true;
+  const fbPromise = remove(ref(db, cleanPath))
+    .then(() => {
+      locallyDirtyNodes.delete(root);
+      firebaseWriteBlocked = false;
+      cloudWriteVerified = true;
       notifyConnectionListeners();
-    } else {
+      return { ok: true };
+    })
+    .catch((err) => {
+      const msg = String(err?.message || err?.code || '');
+      locallyDirtyNodes.add(root);
+      if (/permission_denied/i.test(msg)) {
+        firebaseWriteBlocked = true;
+        notifyConnectionListeners();
+        notifyWriteBlocked(cleanPath, err);
+        return { ok: false, blocked: true, error: msg };
+      }
       enqueueWrite({ kind: 'remove', path: cleanPath, data: null });
-    }
-    return { queued: true };
-  });
+      return { ok: false, queued: true, error: msg };
+    });
 
   return Promise.all([backendPromise, fbPromise]);
 }
@@ -585,6 +655,7 @@ if (auth) {
     currentAuthUser = user || null;
     if (user) {
       firebaseWriteBlocked = false;
+      locallyDirtyNodes.clear();
       flushOfflineQueue();
     }
     notifyConnectionListeners();
@@ -595,11 +666,43 @@ export function getFirebaseAuthUser() {
   return currentAuthUser;
 }
 
+export function formatFirebaseAuthError(err) {
+  const code = String(err?.code || '');
+  if (code === 'auth/operation-not-allowed') {
+    return 'Email/Password or Anonymous Auth is disabled in Firebase Console -> Authentication -> Sign-in method.';
+  }
+  if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
+    return 'Wrong email/password OR this user is not created yet in Firebase Auth. Try "Create Email Account" (min 6-char password) or use Testing Rules JSON.';
+  }
+  if (code === 'auth/weak-password') {
+    return 'Firebase requires a password of at least 6 characters (shop PIN 8319 is too short for Email Auth).';
+  }
+  if (code === 'auth/email-already-in-use') {
+    return 'This email already has a Firebase account — click "Sign In with Email" with its password.';
+  }
+  if (code === 'auth/too-many-requests') {
+    return 'Too many failed attempts. Wait a minute or use 1-Tap Anonymous / Testing Rules JSON.';
+  }
+  return err?.message || code || 'Firebase Auth error';
+}
+
 export async function authSignIn(email, password) {
   if (!auth) throw new Error('Firebase Auth module unavailable.');
   const cred = await signInWithEmailAndPassword(auth, String(email || '').trim(), String(password || ''));
   currentAuthUser = cred.user || null;
   firebaseWriteBlocked = false;
+  locallyDirtyNodes.clear();
+  await flushOfflineQueue();
+  notifyConnectionListeners();
+  return currentAuthUser;
+}
+
+export async function authCreateAccount(email, password) {
+  if (!auth) throw new Error('Firebase Auth module unavailable.');
+  const cred = await createUserWithEmailAndPassword(auth, String(email || '').trim(), String(password || ''));
+  currentAuthUser = cred.user || null;
+  firebaseWriteBlocked = false;
+  locallyDirtyNodes.clear();
   await flushOfflineQueue();
   notifyConnectionListeners();
   return currentAuthUser;
@@ -611,6 +714,7 @@ export async function authSignInAnonymous() {
   const cred = await signInAnonymously(auth);
   currentAuthUser = cred.user || null;
   firebaseWriteBlocked = false;
+  locallyDirtyNodes.clear();
   await flushOfflineQueue();
   notifyConnectionListeners();
   return currentAuthUser;
@@ -621,6 +725,24 @@ export async function authSignOut() {
   await signOut(auth);
   currentAuthUser = null;
   notifyConnectionListeners();
+}
+
+export async function testFirebaseWrite() {
+  try {
+    await update(ref(db, 'settings'), { lastCloudCheckAt: Date.now() });
+    firebaseWriteBlocked = false;
+    cloudWriteVerified = true;
+    notifyConnectionListeners();
+    return { ok: true };
+  } catch (err) {
+    const msg = String(err?.message || err?.code || 'PERMISSION_DENIED');
+    if (/permission_denied/i.test(msg)) {
+      firebaseWriteBlocked = true;
+      cloudWriteVerified = false;
+      notifyConnectionListeners();
+    }
+    return { ok: false, error: msg };
+  }
 }
 
 export { ref, onValue, set, push, update, remove, runTransaction };
