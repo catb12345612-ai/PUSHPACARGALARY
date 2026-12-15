@@ -16,7 +16,7 @@ import {
   authSignOut,
   testFirebaseWrite,
   formatFirebaseAuthError
-} from './firebase-config.js?v=20261215g';
+} from './firebase-config.js?v=20261215h';
 import {
   DEFAULT_SERVICES,
   DEFAULT_INVENTORY,
@@ -26,7 +26,7 @@ import {
   DEFAULT_SITE_MEDIA,
   DEFAULT_REVIEWS,
   buildSeedPayload
-} from './seed-data.js?v=20261215g';
+} from './seed-data.js?v=20261215h';
 import {
   SHOP_INFO,
   PART_CATEGORIES,
@@ -62,7 +62,7 @@ import {
   showToast,
   openConfirmModal,
   downloadTextFile
-} from './utils.js?v=20261215g';
+} from './utils.js?v=20261215h';
 
 const LOCKOUT_STORAGE_KEY = 'pcg_admin_lockout_v1';
 const CRITICAL_AUDIT_ACTIONS = new Set([

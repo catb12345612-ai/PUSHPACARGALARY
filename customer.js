@@ -1,6 +1,6 @@
 // Pushpa Car Gallery - Customer Storefront, Real-Time Slot Booker, Spares Cart & Live Wash Tracker
-import { subscribeNode, syncPushWithId, isBackendAvailable } from './firebase-config.js?v=20261215g';
-import { DEFAULT_SERVICES, DEFAULT_INVENTORY, DEFAULT_OFFERS, DEFAULT_WASH_JOBS, DEFAULT_SITE_MEDIA, DEFAULT_REVIEWS } from './seed-data.js?v=20261215g';
+import { subscribeNode, syncPushWithId, isBackendAvailable } from './firebase-config.js?v=20261215h';
+import { DEFAULT_SERVICES, DEFAULT_INVENTORY, DEFAULT_OFFERS, DEFAULT_WASH_JOBS, DEFAULT_SITE_MEDIA, DEFAULT_REVIEWS } from './seed-data.js?v=20261215h';
 import {
   SHOP_INFO,
   PART_CATEGORIES,
@@ -28,7 +28,7 @@ import {
   copyAndOpenGoogleReview,
   instantRandomGoogleReview,
   showToast
-} from './utils.js?v=20261215g';
+} from './utils.js?v=20261215h';
 
 const state = {
   services: { ...DEFAULT_SERVICES },
@@ -121,9 +121,12 @@ function initScrollChoreography() {
           }
         });
       },
-      { threshold: 0.1, rootMargin: '0px 0px -30px 0px' }
+      { threshold: 0.01, rootMargin: '80px 0px' }
     );
     revealTargets.forEach((el) => observer.observe(el));
+    window.setTimeout(() => {
+      revealTargets.forEach((el) => el.classList.add('is-visible'));
+    }, 700);
   }
 
   let ticking = false;
@@ -328,7 +331,8 @@ function renderVehicleTabs() {
 function renderServices() {
   renderActiveOffersBanner();
   const allServices = Object.values(state.services || {}).filter((s) => s && s.active !== false);
-  const categories = ['All', ...new Set(allServices.map((s) => s.category || 'Detailing'))];
+  const categories = ['All', ...new Set(allServices.map((s) => String(s.category || 'Detailing').trim()).filter(Boolean))];
+  if (!categories.includes(state.serviceCategory)) state.serviceCategory = 'All';
 
   if (els.serviceCategoryPills) {
     els.serviceCategoryPills.innerHTML = categories
@@ -524,20 +528,23 @@ function renderBookingCalendar() {
 }
 
 function renderPartsCatalog() {
+  const activeItems = Object.values(state.inventory || {}).filter((item) => item && item.active !== false);
+  const dynamicCategories = ['All', ...new Set(activeItems.map((i) => String(i.category || '').trim()).filter(Boolean))];
+  if (!dynamicCategories.includes(state.partCategory)) state.partCategory = 'All';
+
   if (els.partsCategoryPills) {
-    els.partsCategoryPills.innerHTML = PART_CATEGORIES.map((cat) => {
+    els.partsCategoryPills.innerHTML = dynamicCategories.map((cat) => {
       const active = cat === state.partCategory;
       return `<button type="button" data-part-cat="${esc(cat)}" class="px-4 py-2 rounded-full text-xs font-semibold border transition-colors ${
         active
           ? 'bg-[#D98B2B] text-[#09090C] border-[#D98B2B]'
-          : 'bg-[#09090C] text-[#E5E7EB]/80 border-white/15 hover:border-[#D98B2B]/50'
+          : 'neu-dark-btn text-[#E5E7EB]/85 border-white/10 hover:border-[#D98B2B]/50'
       }">${esc(cat)}</button>`;
     }).join('');
   }
 
   const query = state.partSearch.trim().toLowerCase();
-  const items = Object.values(state.inventory || {}).filter((item) => {
-    if (!item || item.active === false) return false;
+  const items = activeItems.filter((item) => {
     if (state.partCategory !== 'All' && item.category !== state.partCategory) return false;
     if (!query) return true;
     return (

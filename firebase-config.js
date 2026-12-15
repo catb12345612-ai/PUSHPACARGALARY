@@ -19,7 +19,7 @@ import {
   signInAnonymously,
   signOut
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import { safeStorage, generateCode } from "./utils.js?v=20261215g";
+import { safeStorage, generateCode } from "./utils.js?v=20261215h";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDbaJtPbbT_D9TvlOWNYbtL5TfZWSOCMvg",
